@@ -1,0 +1,11 @@
+node_modules/
+android/.gradle/
+android/build/
+
+# Local environment and generated logs
+.env
+.env.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
