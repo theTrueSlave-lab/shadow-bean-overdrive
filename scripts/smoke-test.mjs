@@ -20,7 +20,7 @@ for (const [index, match] of [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/scri
   console.log(`PASS inline script ${index}: node --check`);
 }
 // Expose lexical references only in the test server's response, never in index.html.
-const hook = `window.__smoke={cameraOffset,clearInput,touch,touchReady,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,BossPatternController,setEnemyState,updateMission,activateMissionSwitch,enterBossZone,recordStageDeath,retryCheckpoint,skipStageIntro,missionCamera,makeNetSnapshot,applyNetSnapshot,get mission(){return mission;},setControlSetting,resetControlDefaults,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,updateCampaignHUD,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
+const hook = `window.__smoke={THREE,PLAYER_RADIUS,ENEMY_RADIUS,cameraFocus,pose,updatePlayer,moveActor,vehicleRadius,updateTouchUI,cameraOffset,clearInput,touch,touchReady,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,BossPatternController,setEnemyState,updateMission,activateMissionSwitch,enterBossZone,recordStageDeath,retryCheckpoint,skipStageIntro,missionCamera,makeNetSnapshot,applyNetSnapshot,get mission(){return mission;},setControlSetting,resetControlDefaults,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,updateCampaignHUD,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
 assert.equal(html.split('clock.start();frame();').length, 2, 'Unique smoke-test insertion point');
 const served = html.replace('clock.start();frame();', hook + 'clock.start();frame();');
 const externalRequests = [];
@@ -429,6 +429,7 @@ async function runTests() {
     }finally{host?.close();guest?.close();await new Promise(resolve=>lan.close(resolve));}
   });
   await runTouchTests();
+  await runIteration6Tests();
   await check('Unmodified index.html boots offline and runs both maps without test hooks', async () => {
     await cdp('Page.navigate',{url:url.replace('?smoke=1','')});
     await until(()=>evaluate('window.shadowBeanReady===true'),'production page initialized');
@@ -514,6 +515,154 @@ async function runTouchTests(){
   });
 }
 
+
+async function chooseControl(key,value){
+  await evaluate(`(()=>{const c=document.querySelector('[data-control=${key}]');if(!c)throw Error('Missing control: ${key}');c.value=${JSON.stringify(value)};c.dispatchEvent(new Event(c.type==='range'?'input':'change',{bubbles:true}));})()`);
+}
+async function touchPoint(selector,id){
+  return evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id:${id}};})()`);
+}
+async function touchEvent(type,touchPoints=[]){try{await cdp('Input.dispatchTouchEvent',{type,touchPoints});}catch(error){if(type!=='touchCancel'||!error.message.includes('Must send a TouchStart first'))throw error;}}
+async function prepareIteration6(){
+  await touchEvent('touchCancel');
+  await cdp('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  await evaluate('shadowBean.edition.showPage("main")');await click('#startTraining');
+  await evaluate('__smoke.resetControlDefaults();__smoke.touch.mode="on";__smoke.touch.uiKey="";__smoke.updateTouchUI();__smoke.player.root.position.set(0,0,0);__smoke.player.vx=__smoke.player.vz=0');
+  await freezeCombat();
+}
+async function runIteration6Tests(){
+  await check('Iteration 6: original inline action SVGs are accessible and FIRE has primary emphasis',async()=>{
+    await prepareIteration6();
+    const controls=await evaluate(`(()=>[...document.querySelectorAll('[data-touch]')].map(b=>({action:b.dataset.touch,label:b.getAttribute('aria-label'),svg:[...b.querySelectorAll('svg')].map(s=>({box:s.getAttribute('viewBox'),hidden:s.getAttribute('aria-hidden'),focus:s.getAttribute('focusable'),external:!!s.querySelector('image,use')})),text:b.querySelector('.touch-label')?.textContent})))()`);
+    assert.equal(controls.length,8);
+    for(const b of controls){assert.ok(b.label,`${b.action}: accessible name`);assert.ok(b.text,`${b.action}: compact label`);assert.ok(b.svg.length>0,`${b.action}: inline SVG`);for(const svg of b.svg){assert.equal(svg.box,'0 0 24 24');assert.equal(svg.hidden,'true');assert.equal(svg.focus,'false');assert.equal(svg.external,false);}}
+    assert.equal(controls.find(b=>b.action==='up').label,'Ascend');assert.equal(controls.find(b=>b.action==='down').label,'Descend');
+    const primary=await evaluate(`(()=>{const fire=document.querySelector('[data-touch=fire]'),roll=document.querySelector('[data-touch=roll]'),a=fire.getBoundingClientRect(),b=roll.getBoundingClientRect(),f=getComputedStyle(fire),r=getComputedStyle(roll);return {primary:a.width*a.height,secondary:b.width*b.height,border:f.borderColor!==r.borderColor,glow:f.boxShadow!=='none'};})()`);
+    assert.ok(primary.primary>primary.secondary*1.4);assert.equal(primary.border,true);assert.equal(primary.glow,true);
+  });
+  await check('Iteration 6: Icons Only and Icons + Labels apply through settings and survive reload',async()=>{
+    await prepareIteration6();await click('#pauseButton');await click('#controlsFeelButton');
+    for(const value of ['icons','labels']){
+      await chooseControl('buttonLabels',value);
+      assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.buttonLabels'),value);
+      await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),`${value} labels reloaded`);
+      const result=await evaluate(`(()=>{const b=document.querySelector('[data-touch=fire]');return {saved:shadowBean.edition.controls.buttonLabels,form:document.getElementById('controlButtonLabels').value,label:getComputedStyle(b.querySelector('.touch-label')).display,svg:!!b.querySelector('svg'),aria:b.getAttribute('aria-label')};})()`);
+      assert.equal(result.saved,value);assert.equal(result.form,value);assert.equal(result.label==='none',value==='icons');assert.equal(result.svg,true);assert.equal(result.aria,'Fire');
+      if(value==='icons')await evaluate('shadowBean.edition.showPage("settings")');
+    }
+  });
+  await check('Iteration 6: vehicle and mission context update icons, sub-labels and accessible names',async()=>{
+    await prepareIteration6();
+    const icon=selector=>evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});return {icon:b.querySelector('svg:not([hidden])')?.dataset.icon,label:b.getAttribute('aria-label'),text:b.querySelector('.touch-label').textContent,count:b.querySelectorAll('svg:not([hidden])').length};})()`);
+    assert.deepEqual(await icon('#touchRide'),{icon:'ride',label:'Enter vehicle',text:'RIDE',count:1});
+    await evaluate('shadowBean.edition.startStage(1);__smoke.skipStageIntro();__smoke.player.root.position.set(0,0,11);__smoke.updateTouchUI()');
+    assert.deepEqual(await icon('#touchRide'),{icon:'switch',label:'Activate mission switch',text:'SWITCH',count:1});
+    await evaluate('shadowBean.edition.startTraining("warehouse")');await board('heli','warehouse');await evaluate('__smoke.updateTouchUI()');
+    assert.deepEqual(await icon('#touchRide'),{icon:'exit',label:'Exit vehicle',text:'EXIT',count:1});
+    assert.deepEqual(await icon('[data-touch=slow]'),{icon:'rocket',label:'Fire helicopter rocket',text:'ROCKET',count:1});
+    assert.equal(await evaluate('!document.getElementById("touchUp").hidden&&!document.getElementById("touchDown").hidden'),true);
+    await press('KeyE');await advance(.4);await evaluate('__smoke.updateTouchUI()');
+    assert.deepEqual(await icon('[data-touch=slow]'),{icon:'slow',label:'Toggle slow motion',text:'SLOW-MO',count:1});
+    assert.equal(await evaluate('document.getElementById("touchUp").hidden&&document.getElementById("touchDown").hidden'),true);
+  });
+  await check('Iteration 6: D-pad selection renders four arrows, persists and restores the analog stick',async()=>{
+    await prepareIteration6();assert.equal(await evaluate('getComputedStyle(document.getElementById("touchStick")).display'),'grid');
+    await chooseControl('movementControl','dpad');
+    assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.movementControl'),'dpad');
+    await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'D-pad preference reloaded');await evaluate('shadowBean.edition.startTraining("warehouse");__smoke.touch.mode="on";__smoke.touch.uiKey="";__smoke.updateTouchUI()');
+    const arrows=await evaluate('({mode:shadowBean.edition.controls.movementControl,form:document.getElementById("controlMovementControl").value,stick:getComputedStyle(document.getElementById("touchStick")).display,pad:getComputedStyle(document.getElementById("touchDpad")).display,arrows:[...document.querySelectorAll("[data-direction]")].map(b=>b.getAttribute("aria-label"))})');
+    assert.equal(arrows.mode,'dpad');assert.equal(arrows.form,'dpad');assert.equal(arrows.stick,'none');assert.equal(arrows.pad,'grid');assert.deepEqual(arrows.arrows,['Move up','Move left','Move right','Move down']);
+    await chooseControl('movementControl','analog');assert.equal(await evaluate('getComputedStyle(document.getElementById("touchDpad")).display'),'none');assert.equal(await evaluate('getComputedStyle(document.getElementById("touchStick")).display'),'grid');
+  });
+  await check('Iteration 6: two real D-pad touches move diagonally while FIRE stays held independently',async()=>{
+    await prepareIteration6();await chooseControl('movementControl','dpad');
+    const up=await touchPoint('[data-direction=up]',61),right=await touchPoint('[data-direction=right]',62),fire=await touchPoint('[data-touch=fire]',63),before=(await state()).player;
+    await touchEvent('touchStart',[up]);await touchEvent('touchStart',[up,right]);
+    let axis=await evaluate('__smoke.player1.touchAxis');assert.ok(Math.abs(axis[0]-Math.SQRT1_2)<1e-9&&Math.abs(axis[1]+Math.SQRT1_2)<1e-9);assert.equal(await evaluate('document.querySelectorAll("[data-direction].pressed").length'),2);
+    await advance(.22);const moved=(await state()).player;assert.ok(moved.x>before.x+.4&&moved.z<before.z-.4,`real diagonal displacement ${JSON.stringify({before,moved})}`);
+    await evaluate('__smoke.player.magazines[0]=12;__smoke.player.fireCooldown=0;__smoke.player.reload=0');await touchEvent('touchStart',[up,right,fire]);await advance(.55);
+    assert.ok((await state()).magazines[0]<=9,'held FIRE repeatedly shoots while both movement fingers stay down');
+    await touchEvent('touchEnd',[fire]);await until(()=>evaluate('!__smoke.player1.touchFire'),'FIRE pointer release');assert.equal(await evaluate('__smoke.player1.touchFire'),false);axis=await evaluate('__smoke.player1.touchAxis');assert.ok(axis[0]>.7&&axis[1]<-.7,'lifting FIRE keeps both directions held');
+    await touchEvent('touchEnd',[up]);await until(()=>evaluate('__smoke.player1.touchAxis[0]===1&&__smoke.player1.touchAxis[1]===0'),'Up pointer release');assert.deepEqual(await evaluate('__smoke.player1.touchAxis'),[1,0],'lifting Up keeps Right held');
+    await touchEvent('touchEnd');assert.deepEqual(await evaluate('__smoke.player1.touchAxis'),[0,0]);assert.equal(await evaluate('document.querySelectorAll("[data-direction].pressed").length'),0);
+  });
+  await check('Iteration 6: one captured thumb slides through eight directions at normalized analog speed',async()=>{
+    await prepareIteration6();await chooseControl('movementControl','dpad');
+    const pad=await evaluate('(()=>{const r=document.getElementById("touchDpad").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2};})()');
+    const point=(x,z)=>({x:pad.x+x*pad.r*.7,y:pad.y+z*pad.r*.7,id:65});
+    await touchEvent('touchStart',[point(0,-1)]);
+    for(const [x,z]of [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]){
+      await touchEvent('touchMove',[point(x,z)]);const length=Math.hypot(x,z);await until(()=>evaluate(`Math.abs(__smoke.player1.touchAxis[0]-(${x/length}))<1e-9&&Math.abs(__smoke.player1.touchAxis[1]-(${z/length}))<1e-9`),`slide reaches (${x},${z})`);const a=await evaluate('__smoke.player1.touchAxis');assert.ok(Math.abs(a[0]-x/length)<1e-9&&Math.abs(a[1]-z/length)<1e-9,`slide (${x},${z}) -> ${a}`);
+    }
+    await touchEvent('touchEnd');
+    const speeds=await evaluate(`(()=>{const s=__smoke,p=s.player,measure=axis=>{p.root.position.set(0,0,0);p.vx=p.vz=p.knockX=p.knockZ=0;p.rollTimer=p.kickTimer=0;p.touchAxis=axis;s.updatePlayer(.1);return Math.hypot(p.root.position.x,p.root.position.z);};return [measure([1,0]),measure([Math.SQRT1_2,-Math.SQRT1_2])];})()`);
+    assert.ok(speeds[0]>.4);assert.ok(Math.abs(speeds[0]-speeds[1])<1e-9,`cardinal and diagonal speed: ${speeds}`);
+    const right=await touchPoint('[data-direction=right]',66);await touchEvent('touchStart',[right]);await down('KeyW');await advance(.14);assert.equal(await evaluate('__smoke.keys.has("KeyW")&&__smoke.player.touchAxis[0]===1'),true,'WASD and D-pad coexist');await up('KeyW');await touchEvent('touchEnd');
+    await evaluate('__smoke.player.fireCooldown=0');const ammo=(await state()).magazines[0];await fire(.06);assert.ok((await state()).magazines[0]<ammo,'mouse aim and fire coexist with D-pad mode');
+  });
+  await check('Iteration 6: D-pad cancel, leave, capture loss, pause and mode changes release held input',async()=>{
+    await prepareIteration6();await chooseControl('movementControl','dpad');
+    const held=async()=>{const p=await touchPoint('[data-direction=right]',67);await touchEvent('touchStart',[p]);assert.equal(await evaluate('__smoke.player.touchAxis[0]'),1);};
+    const released=async label=>{assert.deepEqual(await evaluate('__smoke.player.touchAxis'),[0,0],label);assert.equal(await evaluate('__smoke.touch.directions.size'),0);assert.equal(await evaluate('document.querySelectorAll("[data-direction].pressed").length'),0);await touchEvent('touchCancel');};
+    await held();await touchEvent('touchCancel');await released('pointercancel releases directions');
+    for(const event of ['pointerleave','lostpointercapture']){await held();await evaluate(`document.getElementById('touchDpad').dispatchEvent(new PointerEvent(${JSON.stringify(event)},{pointerId:[...__smoke.touch.directions.keys()][0]}))`);await released(event);}
+    await held();const outside=await evaluate('(()=>{const r=document.getElementById("touchDpad").getBoundingClientRect();return {x:r.right+20,y:r.top+r.height/2,id:67};})()');await touchEvent('touchMove',[outside]);await released('captured drag outside pad releases directions');
+    await held();await chooseControl('movementControl','analog');await released('switching movement control releases capture');await chooseControl('movementControl','dpad');
+    await held();await click('#pauseButton');await released('pause clears directions');await click('#resumeButton');
+    await held();await evaluate('window.dispatchEvent(new Event("blur"))');await released('blur clears directions');await click('#resumeButton');
+  });
+  await check('Iteration 6: all button sizes, labels and D-pad layouts fit portrait and landscape',async()=>{
+    await prepareIteration6();await chooseControl('movementControl','dpad');
+    for(const [width,height]of [[390,844],[844,390]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      for(const size of ['small','medium','large'])for(const labels of ['labels','icons']){
+        await chooseControl('buttonSize',size);await chooseControl('buttonLabels',labels);await chooseControl('buttonOpacity','55');
+        const result=await evaluate(`(()=>{const elements=[...document.querySelectorAll('[data-touch],[data-direction]')].filter(b=>b.getClientRects().length),bad=elements.filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight;}).map(b=>b.dataset.touch||b.dataset.direction),pad=document.getElementById('touchDpad'),pr=pad.getBoundingClientRect(),fr=document.querySelector('[data-touch=fire]').getBoundingClientRect(),sr=document.querySelector('[data-touch=roll]').getBoundingClientRect(),svg=document.querySelector('[data-touch=kick] svg').getBoundingClientRect();return {bad,width:pr.width,opacity:getComputedStyle(pad).opacity,gap:fr.left-pr.right,primary:fr.width*fr.height,secondary:sr.width*sr.height,icon:svg.width,overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+        const scale={small:.82,medium:1,large:1.22}[size];assert.deepEqual(result.bad,[],`${width}/${size}/${labels}: reachable arrows and actions`);assert.ok(Math.abs(result.width-148*scale)<.1);assert.equal(result.opacity,'0.55');assert.ok(result.gap>0,'movement and action hit areas are separate');assert.ok(result.primary>result.secondary*1.4);assert.ok(Math.abs(result.icon-24*scale)<.1);assert.equal(result.overflow,false);
+        if(size==='medium'&&labels===(width===390?'labels':'icons')){const shot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,`iteration6-${width}x${height}-${labels}.png`),Buffer.from(shot.data,'base64'));}
+      }
+      await board('heli','warehouse');
+      const clipped=await evaluate('(()=>[...document.querySelectorAll("[data-touch]")].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight);}).map(b=>b.dataset.touch))()');assert.deepEqual(clipped,[],`${width}: large helicopter controls fit`);
+      await press('KeyE');await advance(.4);
+    }
+  });
+  await check('Iteration 6: all camera framing distances persist across reload, resize, restart and maps',async()=>{
+    await prepareIteration6();await chooseControl('cameraShake','off');
+    for(const [framing,y,z]of [['close',21.5,18],['standard',28,23],['wide',33,27]]){
+      await chooseControl('cameraFraming',framing);
+      assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.cameraFraming'),framing);
+      await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),`${framing} camera preference reloaded`);
+      await evaluate('shadowBean.edition.startTraining("warehouse")');
+      for(const [width,height,map]of [[390,844,'warehouse'],[844,390,'ocean']]){
+        await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});await evaluate(`__smoke.switchMap(${JSON.stringify(map)},true);__smoke.resetGame()`);
+        const r=await evaluate('({offset:__smoke.cameraOffset.toArray(),distance:__smoke.camera.position.distanceTo(__smoke.cameraFocus),saved:shadowBean.edition.controls.cameraFraming,form:document.getElementById("controlCameraFraming").value,radius:__smoke.PLAYER_RADIUS,enemyRadius:__smoke.ENEMY_RADIUS,root:__smoke.player.root.scale.toArray()})');
+        assert.deepEqual(r.offset,[0,y,z]);assert.ok(Math.abs(r.distance-Math.hypot(y,z))<1e-8);assert.equal(r.saved,framing);assert.equal(r.form,framing);assert.equal(r.radius,.57);assert.equal(r.enemyRadius,.57);assert.deepEqual(r.root,[1,1,1]);
+      }
+    }
+    await evaluate('__smoke.resetControlDefaults()');assert.deepEqual(await evaluate('__smoke.cameraOffset.toArray()'),[0,21.5,18]);assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.cameraFraming'),'close');
+  });
+  await check('Iteration 6: co-op camera honors framing and retains separation overview',async()=>{
+    await prepareIteration6();await evaluate('shadowBean.edition.startStage(1,true)');await freezeCombat();await click('#pauseButton');
+    for(const [framing,y,z]of [['close',21.5,18],['standard',28,23],['wide',33,27]]){
+      await chooseControl('cameraFraming',framing);
+      const r=await evaluate(`(()=>{const s=__smoke,a=s.player1.root.position,b=s.player2.root.position;a.set(0,0,0);b.set(0,0,0);const t=a.clone();s.localCamera(t,10);const near=s.cameraOffset.toArray();a.x=-10;b.x=10;s.localCamera(t,10);return {near,far:s.cameraOffset.toArray(),target:t.toArray()};})()`);
+      assert.ok(Math.abs(r.near[1]-y)<1e-8&&Math.abs(r.near[2]-z)<1e-8);assert.ok(r.far[1]>35&&r.far[2]>r.near[2]);assert.deepEqual(r.target,[0,0,0]);
+    }
+  });
+  await check('Iteration 6: 1.18x foot-anchored visuals preserve rings, grips and every muzzle transform',async()=>{
+    await prepareIteration6();await click('#pauseButton');
+    const result=await evaluate(`(()=>{const s=__smoke,V=s.THREE.Vector3,actors=[s.player1,s.player2,s.enemies.find(e=>!e.inVehicle)],results=[];for(const p of actors){p.root.scale.setScalar(1);p.root.position.set(0,0,0);p.root.rotation.set(0,0,0);p.pivot.position.set(0,1.1,0);p.pivot.quaternion.identity();p.body.position.set(0,-1.1,0);p.recoil=[.6,.4];s.pose(p,0,0);p.root.updateMatrixWorld(true);const muzzles=p.weaponModels.flatMap(hand=>hand.map(model=>model.userData.muzzle)).filter(Boolean).concat(p.muzzles),before=muzzles.map(m=>m.getWorldPosition(new V())),ring=p.ring.getWorldPosition(new V()),anchor=p.visual.getWorldPosition(new V()),scale=p.visual.scale.toArray(),capsule=p.visual.children[0],large=new s.THREE.Box3().setFromObject(capsule).getSize(new V()).y;p.visual.scale.setScalar(1);p.root.updateMatrixWorld(true);const small=new s.THREE.Box3().setFromObject(capsule).getSize(new V()).y,maxDrift=Math.max(...muzzles.map((m,i)=>m.getWorldPosition(new V()).distanceTo(before[i])));p.visual.scale.setScalar(1.18);p.root.updateMatrixWorld(true);const gripDrift=Math.max(...p.arms.map((arm,i)=>{const grip=p.visualArms[i].userData.grip;return arm.localToWorld(grip.clone()).distanceTo(p.visualArms[i].localToWorld(grip.clone()));}));results.push({scale,ratio:large/small,maxDrift,gripDrift,anchor:anchor.toArray(),root:p.root.scale.toArray(),ringDrift:p.ring.getWorldPosition(new V()).distanceTo(ring),separate:p.ring.parent===p.root&&p.arms.every(a=>a.parent===p.body)});}return results;})()`);
+    for(const p of result){assert.deepEqual(p.scale,[1.18,1.18,1.18]);assert.ok(Math.abs(p.ratio-1.18)<1e-9);assert.equal(p.maxDrift,0);assert.ok(p.gripDrift<1e-9);assert.deepEqual(p.anchor,[0,0,0]);assert.deepEqual(p.root,[1,1,1]);assert.equal(p.ringDrift,0);assert.equal(p.separate,true);}
+  });
+  await check('Iteration 6: live projectile origins, .57 collision and vehicle boarding bounds stay exact',async()=>{
+    await prepareIteration6();await click('#pauseButton');
+    const result=await evaluate(`(()=>{const s=__smoke,p=s.player,V=s.THREE.Vector3,shots=[];p.root.position.set(0,0,0);p.root.rotation.set(0,0,0);p.yaw=0;p.hand=0;p.recoil=[0,0];s.pose(p,0,0);for(let slot=0;slot<5;slot++){p.weapon=slot;const hand=slot===0||slot===2?p.hand:1,model=p.weaponModels[hand][slot],muzzle=model.userData.muzzle||p.muzzles[hand];p.root.updateMatrixWorld(true);const origin=muzzle.getWorldPosition(new V());for(const b of s.bullets){b.active=false;b.mesh.visible=false;}const fired=s.emitBullet(p),b=s.bullets.find(b=>b.active&&!b.enemy);shots.push({slot,fired,drift:b?Math.hypot(origin.x-b.x,origin.z-b.z):null});}p.root.position.set(0,0,0);s.moveActor(p,100,0,s.PLAYER_RADIUS);const playerEdge=p.root.position.x;const e=s.enemies.find(e=>!e.inVehicle);e.root.position.set(0,0,0);s.moveActor(e,100,0,s.ENEMY_RADIUS);const enemyEdge=e.root.position.x;const bounds=s.vehicles.map(v=>s.vehicleRadius(v));p.visual.scale.setScalar(1);const unchanged=s.vehicles.every((v,i)=>s.vehicleRadius(v)===bounds[i]);p.visual.scale.setScalar(1.18);return {shots,playerEdge,enemyEdge,unchanged};})()`);
+    for(const shot of result.shots){assert.equal(shot.fired,true,`weapon ${shot.slot} fires`);assert.equal(shot.drift,0,`weapon ${shot.slot} starts exactly at the muzzle`);}assert.equal(result.playerEdge,30-.57);assert.equal(result.enemyEdge,30-.57);assert.equal(result.unchanged,true);
+    await evaluate('shadowBean.edition.startTraining("warehouse")');await board('car','warehouse');assert.equal(await evaluate('__smoke.player.root.visible'),false);await press('KeyE');await advance(.4);assert.equal(await evaluate('__smoke.player.root.visible&&__smoke.player.root.scale.x===1&&__smoke.player.visual.scale.x===1.18'),true,'vehicle exit restores the original root and enlarged visuals');
+  });
+  await touchEvent('touchCancel');await evaluate('__smoke.resetControlDefaults()');await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
+}
 
 async function runIteration5BTests(){
   await check('Iteration 5B: all six missions unlock gates, activate checkpoints and seal boss arenas',async()=>{
@@ -691,8 +840,8 @@ async function runStep4Tests(){
   await check('Iteration 5A: control and camera settings update layout and persist locally',async()=>{
     await evaluate('shadowBean.edition.startTraining("warehouse");shadowBean.edition.showPage("settings")');
     const result=await evaluate(`(()=>{const s=__smoke;s.setControlSetting('buttonSize','large');s.setControlSetting('buttonOpacity',35);s.setControlSetting('stickDeadZone',30);s.setControlSetting('aimAssist','off');s.setControlSetting('cameraShake','high');document.body.classList.add('touch-ui');document.body.classList.remove('controls-hidden');const saved=JSON.parse(localStorage.getItem('shadow-bean-step4'));const stick=document.getElementById('touchStick').getBoundingClientRect(),fire=document.querySelector('[data-touch=fire]').getBoundingClientRect();return {controls:saved.controls,scale:getComputedStyle(document.documentElement).getPropertyValue('--touch-scale').trim(),opacity:getComputedStyle(document.documentElement).getPropertyValue('--touch-opacity').trim(),stick:stick.width,fire:fire.width,aim:document.documentElement.dataset.aimAssist,shake:document.documentElement.dataset.cameraShake};})()`);
-    assert.deepEqual(result.controls,{buttonSize:'large',buttonOpacity:.35,stickDeadZone:.3,aimAssist:false,cameraShake:'high'});assert.equal(result.scale,'1.22');assert.equal(result.opacity,'0.35');assert.equal(result.aim,'off');assert.equal(result.shake,'high');assert.ok(result.stick>136&&result.fire>64,'Large preset changes touch layout');
-    const defaults=await evaluate('shadowBean.edition.resetControlDefaults()');assert.deepEqual(defaults,{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal'});assert.deepEqual((await state()).progress.controls,defaults);
+    assert.deepEqual(result.controls,{buttonSize:'large',buttonOpacity:.35,stickDeadZone:.3,aimAssist:false,cameraShake:'high',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'});assert.equal(result.scale,'1.22');assert.equal(result.opacity,'0.35');assert.equal(result.aim,'off');assert.equal(result.shake,'high');assert.ok(result.stick>136&&result.fire>64,'Large preset changes touch layout');
+    const defaults=await evaluate('shadowBean.edition.resetControlDefaults()');assert.deepEqual(defaults,{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'});assert.deepEqual((await state()).progress.controls,defaults);
   });
   await check('Iteration 5A: enemies expose perception transitions, cones and three archetypes',async()=>{
     await evaluate('shadowBean.edition.startTraining("warehouse")');
@@ -711,6 +860,6 @@ async function runStep4Tests(){
   });
   await runIteration5BTests();
   await check('Step 4: Settings resets persisted Golden Beans, upgrades and level unlocks',async()=>{
-    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0},controls:{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal'},records:{}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
+    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0},controls:{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'},records:{}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
   });
 }
