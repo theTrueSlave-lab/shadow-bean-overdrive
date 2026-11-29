@@ -90,6 +90,11 @@ async function click(selector) {
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...point });
   await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point });
 }
+async function selectTrainingMap(map){
+  const desktop=await evaluate('document.getElementById("mapButton").getClientRects().length>0');
+  await click(desktop?'#mapButton':'#pauseButton');
+  await click(`${desktop?'#mapPanel':'#pauseMenu'} [data-map="${map}"]`);
+}
 async function fire(seconds = .12, button = 'left') {
   // Close framing can project a fixed world target offscreen or onto HUD buttons.
   const point = await evaluate(`(()=>{const s=__smoke,p=s.player.vehicle?s.player.vehicle.root.position:s.player.root.position,preferred=p.z<-15?0:Math.PI,angles=[preferred,Math.atan2(-p.x,-p.z),...Array.from({length:32},(_,i)=>i*Math.PI/16)],targets=[...s.hazards.filter(h=>h.active&&['barrel','turret','mine','console'].includes(h.type)),...s.enemies.filter(e=>!e.dead&&!e.inVehicle),...s.vehicles.filter(v=>v.map===shadowBean.state.map&&!v.destroyed&&v!==s.player.vehicle)],blocked=(tx,tz)=>targets.some(o=>{const q=o.root.position,dx=tx-p.x,dz=tz-p.z,t=Math.max(0,Math.min(1,((q.x-p.x)*dx+(q.z-p.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(q.x-p.x-dx*t,q.z-p.z-dz*t)<(o.type&&['car','tank','heli','boat'].includes(o.type)?s.vehicleRadius(o)+.3:1.1);});for(const distance of [12,10,8])for(const angle of angles){const tx=p.x+Math.sin(angle)*distance,tz=p.z+Math.cos(angle)*distance;if(Math.abs(tx)>29||Math.abs(tz)>29||!s.clearLine(p.x,p.z,tx,tz,.3)||blocked(tx,tz))continue;const t=new s.THREE.Vector3(tx,0,tz).project(s.camera),point={x:(t.x*.5+.5)*innerWidth,y:(-t.y*.5+.5)*innerHeight};if(t.z>-1&&t.z<1&&document.elementFromPoint(point.x,point.y)===document.getElementById('game'))return point;}throw Error('No clear visible arena target for mouse firing');})()`);
@@ -413,12 +418,15 @@ async function runTests() {
     await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
     await arrange('ocean'); await advance(.05);
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
-    for(const id of ['mapButton','difficultyButton','mute']){const rect=await evaluate(`(()=>{const r=document.getElementById(${JSON.stringify(id)}).getBoundingClientRect();return {left:r.left,right:r.right};})()`);assert.ok(rect.left>=0&&rect.right<=390,`${id} is reachable`);}
-    for(const name of ['Hardcore','Insane (1-Hit)','Chill','Action']){await click('#difficultyButton');assert.equal((await state()).difficulty,name,'Mobile difficulty button works');}
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(".map-control button")].filter(b=>b.getClientRects().length).map(b=>b.id)'),['pauseButton'],'Only PAUSE occupies the mobile top-right group');
+    await selectTrainingMap('warehouse');assert.equal((await state()).map,'warehouse','Training maps are reachable through Pause');
+    await click('#pauseButton');await click('#controlsFeelButton');
+    for(const name of ['Hardcore','Insane (1-Hit)','Chill','Action']){await click('#settingsDifficulty');assert.equal((await state()).difficulty,name,'Mobile difficulty selection works through Pause and Settings');}
+    await click('[data-page="settings"] [data-page-link="main"]');await click('#startTraining');
     const mobile=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,'mobile.png'),Buffer.from(mobile.data,'base64'));
-    await click('#mapButton'); assert.equal(await evaluate('document.getElementById("mapPanel").classList.contains("active")'),true);
-    await click('#mapPanel [data-map="warehouse"]'); assert.equal((await state()).map,'warehouse');
     await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
+    await until(()=>evaluate('!document.body.classList.contains("mobile-hud")'),'desktop HUD restored after resize');
+    assert.equal(await evaluate('[...document.querySelectorAll(".map-control button")].filter(b=>b.getClientRects().length).length'),5,'Desktop keeps all five controls');
   });
   await runStep4Tests();
   await check('LAN room relay accepts a host and guest and forwards guest input',async()=>{
@@ -431,6 +439,7 @@ async function runTests() {
   });
   await runTouchTests();
   await runIteration6Tests();
+  await runCompactHudTests();
   await check('Unmodified index.html boots offline and runs both maps without test hooks', async () => {
     await cdp('Page.navigate',{url:url.replace('?smoke=1','')});
     await until(()=>evaluate('window.shadowBeanReady===true'),'production page initialized');
@@ -443,7 +452,7 @@ async function runTests() {
     assert.ok((await state()).player.x>start.x+.5&&(await state()).player.z<start.z-.5,'WASD starts the intro and moves the unmodified production player');
     const warehouse=await cdp('Page.captureScreenshot',{format:'png'});
     await writeFile(join(artifacts,'warehouse.png'),Buffer.from(warehouse.data,'base64'));
-    await click('#mapButton'); await click('#mapPanel [data-map="ocean"]');
+    await selectTrainingMap('ocean');
     await advance(.15); assert.equal((await state()).map,'ocean');
     const oceanStart=(await state()).player;await press('KeyW',.3);await press('KeyD',.3);
     assert.ok((await state()).player.x>oceanStart.x+.5&&(await state()).player.z<oceanStart.z-.5,'Production ocean on-foot movement');
@@ -456,6 +465,8 @@ async function runTests() {
 
 async function reachBoss(advanceIntro=true){
   await evaluate(`window.prepareBoss=()=>{const s=__smoke,m=s.mission;for(const e of m.wave){e.dead=true;e.root.visible=false;}m.console.active=false;s.updateMission(0);s.player1.root.position.set(0,0,3);s.updateMission(0);for(const e of m.wave){e.dead=true;e.hp=0;e.root.visible=false;}if(m.escort){m.escort.destroyed=true;m.escort.driver=null;}s.updateMission(0);s.player1.root.position.set(0,0,-5);s.updateMission(0);s.player1.root.position.set(0,0,-11);s.updateMission(0);};prepareBoss();`);
+  // Manual zone advancement can finish before the next frame refreshes the HUD.
+  await until(()=>evaluate('__smoke.mission.zone===3&&!document.getElementById("bossHUD").hidden'),'Zone 3 encounter and rendered boss HUD');
   if(advanceIntro)await evaluate('__smoke.updateBoss(__smoke.boss.controller.timer)');
 }
 async function freezeCombat(){
@@ -734,6 +745,58 @@ async function runIteration5BTests(){
     await evaluate('shadowBean.edition.startStage(3,true)');await reachBoss();
     const result=await evaluate(`(()=>{const s=__smoke,m=s.mission;s.boss.entity.hp=s.boss.maxHp*.6;s.updateBoss(0);const snap=s.makeNetSnapshot();m.zone=1;m.checkpoint=false;s.boss.phase=1;s.applyNetSnapshot(snap);return {zone:m.zone,checkpoint:m.checkpoint,sealed:m.gates[1].sealed,phase:s.boss.phase,shift:s.boss.controller.shiftRemaining,enemies:s.enemies.length,snapshotEnemies:snap.e.length};})()`);assert.equal(result.zone,3);assert.equal(result.checkpoint,true);assert.equal(result.sealed,true);assert.equal(result.phase,2);assert.equal(result.shift,.6);assert.equal(result.enemies,result.snapshotEnemies);
   });
+}
+
+async function runCompactHudTests(){
+  await check('Mobile HUD: Zones 1-2 hide the boss bar; Zone 3 and active encounters reveal it',async()=>{
+    for(const coop of [false,true]){
+      await evaluate('shadowBean.edition.startStage(1,'+coop+')');await freezeCombat();await click('#pauseButton');
+      const phases=await evaluate('(()=>{const s=__smoke,m=s.mission,b=s.boss,phases=[],sample=()=>{s.updateCampaignHUD();const h=document.getElementById("bossHUD");phases.push({zone:m.zone,active:!!b.active,hidden:h.hidden,display:getComputedStyle(h).display});};sample();for(const e of m.wave){e.dead=true;e.root.visible=false;}m.console.active=false;s.updateMission(0);s.player1.root.position.set(0,0,3);s.updateMission(0);sample();for(const e of m.wave){e.dead=true;e.root.visible=false;}if(m.escort){m.escort.destroyed=true;m.escort.driver=null;}s.updateMission(0);s.player1.root.position.set(0,0,-5);s.updateMission(0);sample();s.player1.root.position.set(0,0,-11);s.updateMission(0);sample();b.active=false;sample();b.active=true;m.zone=2;sample();b.active=false;sample();m.zone=3;b.active=true;s.updateCampaignHUD();return phases;})()');
+      assert.deepEqual(phases.map(p=>[p.zone,p.active,p.hidden]),[[1,false,true],[2,false,true],[2,false,true],[3,true,false],[3,false,false],[2,true,false],[2,false,true]],coop?'Co-op encounter visibility':'Solo encounter visibility');
+      for(const p of phases)assert.equal(p.display==='none',p.hidden,'Hidden attribute also removes the bar from layout');
+    }
+    for(const mode of ['startTraining','startPvp']){await evaluate('shadowBean.edition.'+mode+'("warehouse")');assert.equal(await evaluate('document.getElementById("bossHUD").hidden'),true,'Non-campaign modes hide the boss bar');}
+  });
+  await check('Mobile HUD: portrait and landscape objective and boss bar stay in the top 70px',async()=>{
+    for(const [width,height]of [[320,568],[390,844],[844,390]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      await evaluate('shadowBean.edition.startStage(1);__smoke.touch.mode="on";__smoke.touch.uiKey="";__smoke.updateTouchUI();__smoke.mission.messageTimer=0');await freezeCombat();await sleep(100);
+      assert.equal(await evaluate('document.getElementById("bossHUD").getClientRects().length'),0,'Zone 1 reserves no boss-bar space');
+      await saveHudScreenshot('hud-'+width+'x'+height+'-zone1');
+      await reachBoss();await evaluate('__smoke.updateBoss(__smoke.boss.controller.timer);__smoke.mission.messageTimer=0;__smoke.updateCampaignHUD()');await sleep(80);
+      const layout=await evaluate('(()=>{const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height};};return {objective:rect("objective"),title:rect("objectiveTitle"),text:rect("objectiveText"),boss:rect("bossHUD"),pause:rect("pauseButton"),vitals:rect("vitals"),buttons:[...document.querySelectorAll(".map-control button")].filter(b=>b.getClientRects().length).map(b=>b.id),overflow:document.documentElement.scrollWidth>innerWidth};})()');
+      assert.equal(layout.objective.top,8);assert.ok(layout.objective.height<=26,'Objective is a single compact line');assert.equal(layout.title.top,layout.text.top,'Stage and zone share one line');
+      assert.ok(layout.boss.top>=layout.objective.bottom&&layout.boss.bottom<=70,'Boss bar sits just below the objective in the top band');
+      assert.equal(layout.overflow,false);assert.deepEqual(layout.buttons,['pauseButton']);
+      for(const id of ['objective','boss']){const r=layout[id];assert.ok(r.left>=0&&r.right<=width,id+' fits horizontally');for(const other of ['pause','vitals'])assert.ok(r.right<=layout[other].left||r.left>=layout[other].right||r.bottom<=layout[other].top||r.top>=layout[other].bottom,id+' does not overlap '+other);}
+      await saveHudScreenshot('hud-'+width+'x'+height+'-zone3');
+    }
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
+    await evaluate('__smoke.touch.mode="off";__smoke.touch.uiKey="";__smoke.updateTouchUI()');
+    assert.equal(await evaluate('[...document.querySelectorAll(".map-control button")].filter(b=>b.getClientRects().length).length'),5,'Desktop controls remain complete');
+  });
+  await check('Mobile HUD: top-level Pause and Settings stack above every gameplay banner',async()=>{
+    for(const [width,height]of [[390,844],[844,390]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      await evaluate('shadowBean.edition.startStage(1);__smoke.touch.mode="on";__smoke.touch.uiKey="";__smoke.updateTouchUI()');await reachBoss(false);await freezeCombat();await click('#pauseButton');
+      assert.equal(await evaluate('document.getElementById("pauseMenu").parentElement===document.body'),true,'Pause escapes the HUD stacking context');
+      await assertModalAboveBanners('pauseMenu',120);
+      assert.equal(await evaluate('(()=>{const b=document.getElementById("resumeButton");b.scrollIntoView({block:"nearest"});const r=b.getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest("button")===b;})()'),true,'CONTINUE is the topmost clickable element');
+      await saveHudScreenshot('hud-'+width+'x'+height+'-paused');
+      await click('#controlsFeelButton');assert.equal(await evaluate('document.querySelector("[data-page=settings]").hidden'),false,'Pause opens Settings');
+      await assertModalAboveBanners('editionMenu',130);
+      assert.ok(await evaluate('parseInt(getComputedStyle(document.getElementById("editionMenu")).zIndex)>parseInt(getComputedStyle(document.getElementById("pauseMenu")).zIndex)'),'Settings is above the Pause layer');
+      await saveHudScreenshot('hud-'+width+'x'+height+'-settings');
+    }
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
+  });
+}
+async function saveHudScreenshot(name){
+  const shot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(artifacts,name+'.png'),Buffer.from(shot.data,'base64'));
+}
+async function assertModalAboveBanners(id,minimum){
+  const result=await evaluate('(()=>{const modal=document.getElementById('+JSON.stringify(id)+'),z=parseInt(getComputedStyle(modal).zIndex),banners=["objective","bossHUD","bossBanner","encounterBanner"];return {z,topLevel:modal.parentElement===document.body,checks:banners.map(id=>{const e=document.getElementById(id),css=e.style.cssText,hidden=e.hidden;try{e.hidden=false;e.style.display="block";e.style.pointerEvents="auto";e.style.opacity="1";const r=e.getBoundingClientRect(),top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {id,above:z>parseInt(getComputedStyle(e).zIndex),hit:r.width>0&&r.height>0&&(top===modal||modal.contains(top))};}finally{e.style.cssText=css;e.hidden=hidden;}})};})()');
+  assert.ok(result.z>=minimum);assert.equal(result.topLevel,true);for(const c of result.checks){assert.equal(c.above,true,id+' is above '+c.id);assert.equal(c.hit,true,id+' wins actual hit-testing over '+c.id);}
 }
 
 async function runStep4Tests(){
