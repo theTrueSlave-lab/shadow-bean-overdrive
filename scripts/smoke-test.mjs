@@ -20,7 +20,7 @@ for (const [index, match] of [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/scri
   console.log(`PASS inline script ${index}: node --check`);
 }
 // Expose lexical references only in the test server's response, never in index.html.
-const hook = `window.__smoke={cameraOffset,clearInput,touch,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
+const hook = `window.__smoke={cameraOffset,clearInput,touch,touchReady,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,BossPatternController,setEnemyState,updateMission,activateMissionSwitch,enterBossZone,recordStageDeath,retryCheckpoint,skipStageIntro,missionCamera,makeNetSnapshot,applyNetSnapshot,get mission(){return mission;},setControlSetting,resetControlDefaults,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,updateCampaignHUD,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
 assert.equal(html.split('clock.start();frame();').length, 2, 'Unique smoke-test insertion point');
 const served = html.replace('clock.start();frame();', hook + 'clock.start();frame();');
 const externalRequests = [];
@@ -294,11 +294,12 @@ async function runTests() {
         await press('KeyC',.18); assert.ok((await state()).vehicle.altitude<altitude-.8, 'C descends');
       } else assert.ok(Math.abs(moved.yaw-initial.yaw)>.01, 'Vehicle steers');
       const ammo=(await state()).player.ammo;
-      await evaluate('__testedVehicle.fireCooldown=0;__testedVehicle.rocketCooldown=0');
+      await evaluate('__testedVehicle.fireCooldown=0;__testedVehicle.rocketCooldown=0;for(const b of __smoke.bullets){b.active=false;b.mesh.visible=false;b.ownerVehicle=null;}');
       await fire(.12);
+      // Collision can retire a shot before the next CDP read; ownership still records its emission.
       if(type==='car') assert.ok((await state()).player.ammo<ammo, 'Drive-by consumes gun ammunition');
-      else assert.ok(await evaluate('__smoke.bullets.some(b=>b.active&&b.ownerVehicle===__testedVehicle&&!b.enemy)'), 'Vehicle fires projectiles');
-      if(type==='tank') assert.ok(await evaluate('__smoke.bullets.some(b=>b.active&&b.ownerVehicle===__testedVehicle&&b.rocket)'), 'Tank fires explosive shells');
+      else assert.ok(await evaluate('__smoke.bullets.some(b=>b.ownerVehicle===__testedVehicle&&!b.enemy)'), 'Vehicle fires projectiles');
+      if(type==='tank') assert.ok(await evaluate('__smoke.bullets.some(b=>b.ownerVehicle===__testedVehicle&&b.rocket)'), 'Tank fires explosive shells');
       if(type==='heli') {
         await press('KeyQ'); await advance(.035);
         assert.ok((await state()).vehicle.rocketCooldown>0, 'Q launches a rocket');
@@ -451,8 +452,12 @@ async function runTests() {
 }
 
 
+async function reachBoss(advanceIntro=true){
+  await evaluate(`window.prepareBoss=()=>{const s=__smoke,m=s.mission;for(const e of m.wave){e.dead=true;e.root.visible=false;}m.console.active=false;s.updateMission(0);s.player1.root.position.set(0,0,3);s.updateMission(0);for(const e of m.wave){e.dead=true;e.hp=0;e.root.visible=false;}if(m.escort){m.escort.destroyed=true;m.escort.driver=null;}s.updateMission(0);s.player1.root.position.set(0,0,-5);s.updateMission(0);s.player1.root.position.set(0,0,-11);s.updateMission(0);};prepareBoss();`);
+  if(advanceIntro)await evaluate('__smoke.updateBoss(__smoke.boss.controller.timer)');
+}
 async function freezeCombat(){
-  await evaluate(`(()=>{const s=__smoke;for(const e of s.enemies){e.cooldown=999;e.windup=0;}for(const h of s.hazards)h.cooldown=999;
+  await evaluate(`(()=>{const s=__smoke;s.skipStageIntro();for(const e of s.enemies){e.cooldown=999;e.windup=0;}for(const h of s.hazards)h.cooldown=999;
     for(const v of s.vehicles){v.fireCooldown=999;v.speed=0;}for(const b of s.bullets){b.active=false;b.mesh.visible=false;}for(const p of s.activePlayers()){p.hp=p.maxHp;p.spawnProtection=0;p.invulnerable=9999;}})()`);
 }
 async function runTouchTests(){
@@ -467,9 +472,28 @@ async function runTouchTests(){
   });
   await check('Touch stick movement, FIRE, and simultaneous laptop WASD remain active',async()=>{
     await cdp('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await evaluate('shadowBean.edition.startTraining("warehouse")');await arrange('warehouse');await evaluate('(()=>{const s=__smoke;s.player.root.position.set(0,0,0);s.player.spawnProtection=0;s.player.fireCooldown=0;s.player.invulnerable=9999;for(const e of s.enemies)e.cooldown=999;})()');await sleep(120);
-    const stick=await evaluate('(()=>{const r=document.querySelector("#touchStick").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()'),start=(await state()).player;await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+36,y:stick.y,id:11}]});await advance(.24);await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});const moved=(await state()).player;assert.ok(moved.x>start.x+.3,`stick changes x (${start.x} to ${moved.x})`);
-    const before=(await state()).activeBullets,firePoint=await evaluate('(()=>{const r=document.querySelector("[data-touch=fire]").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+36,y:stick.y,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:stick.x+36,y:stick.y,id:11},{...firePoint,id:12}]});await advance(.08);assert.ok((await state()).activeBullets>before,'FIRE button emits projectile while the movement finger stays down');await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...firePoint,id:12}]});assert.ok(await evaluate('__smoke.player1.touchAxis[0]>.5&&!__smoke.player1.touchFire'),'lifting FIRE does not release the movement stick: '+JSON.stringify(await evaluate('({axis:__smoke.player1.touchAxis,fire:__smoke.player1.touchFire,stick:__smoke.touch.stickId,buttons:[...__smoke.touch.buttons]})')));await cdp('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert.equal(await evaluate('__smoke.player1.touchAxis.every(n=>n===0)&&!__smoke.player1.touchFire'),true,'cancel clears held touch input');
-    const x=(await state()).player.x;await down('KeyD');await advance(.14);await up('KeyD');assert.ok((await state()).player.x>x+.2,'WASD remains live while touch UI is enabled');await evaluate('__smoke.player.fireCooldown=0');const ammo=(await state()).magazines[0];await fire(.055);assert.ok((await state()).magazines[0]<ammo,'mouse aiming and left-click firing remain live');const sample=async distance=>{await evaluate('__smoke.player.root.position.set(0,0,0);__smoke.player.vx=__smoke.player.vz=0');await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:20}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+distance,y:stick.y,id:20}]});await advance(.25);const x=(await state()).player.x;await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});return x;};const weak=await sample(14),strong=await sample(42);assert.ok(weak>0&&weak<strong*.65,`analog speed follows deflection (${weak.toFixed(2)} vs ${strong.toFixed(2)})`);await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
+    const stick=await evaluate('(()=>{const r=document.querySelector("#touchStick").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()'),start=(await state()).player;
+    assert.equal(await evaluate('getComputedStyle(document.getElementById("touchStick")).touchAction'),'none','browser gestures cannot cancel a stick drag');
+    await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+36,y:stick.y,id:11}]});await advance(.2);
+    assert.ok(await evaluate('__smoke.player1.touchAxis[0]>.5'),'drag holds movement axis until the finger lifts');
+    await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});const moved=(await state()).player;assert.ok(moved.x>start.x+.3,`stick changes x (${start.x} to ${moved.x})`);
+    const before=(await state()).magazines[0],firePoint=await evaluate('(()=>{const r=document.querySelector("[data-touch=fire]").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+36,y:stick.y,id:11}]});await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:stick.x+36,y:stick.y,id:11},{...firePoint,id:12}]});await advance(.08);assert.ok((await state()).magazines[0]<before,'FIRE consumes ammunition while the movement finger stays down');await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...firePoint,id:12}]});assert.ok(await evaluate('__smoke.player1.touchAxis[0]>.5&&!__smoke.player1.touchFire'),'lifting FIRE does not release the movement stick: '+JSON.stringify(await evaluate('({axis:__smoke.player1.touchAxis,fire:__smoke.player1.touchFire,stick:__smoke.touch.stickId,buttons:[...__smoke.touch.buttons]})')));await cdp('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});assert.equal(await evaluate('__smoke.player1.touchAxis.every(n=>n===0)&&!__smoke.player1.touchFire'),true,'cancel clears held touch input');
+    const x=(await state()).player.x;await down('KeyD');await advance(.14);await up('KeyD');assert.ok((await state()).player.x>x+.2,'WASD remains live while touch UI is enabled');await evaluate('__smoke.player.fireCooldown=0');const ammo=(await state()).magazines[0];await fire(.055);assert.ok((await state()).magazines[0]<ammo,'mouse aiming and left-click firing remain live');const sample=async distance=>{await evaluate('__smoke.player.root.position.set(0,0,0);__smoke.player.vx=__smoke.player.vz=0');await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...stick,id:20}]});await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:stick.x+distance,y:stick.y,id:20}]});await advance(.25);const x=(await state()).player.x;await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});return x;};const weak=await sample(14),strong=await sample(42);assert.ok(weak>0&&weak<strong*.65,`analog speed follows deflection (${weak.toFixed(2)} vs ${strong.toFixed(2)})`);
+    for(const size of ['small','medium','large'])for(const dead of [.05,.3]){
+      await evaluate(`__smoke.setControlSetting('buttonSize',${JSON.stringify(size)},false);__smoke.setControlSetting('stickDeadZone',${dead},false)`);
+      const bounds=await evaluate('(()=>{const r=document.getElementById("touchStick").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,radius:Math.min(r.width,r.height)*.36,width:r.width}})()');
+      assert.ok(Math.abs(bounds.width-120*({small:.82,medium:1,large:1.22}[size]))<.1,`${size}: landscape stick scales`);
+      const sampleAxis=async fraction=>{
+        await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bounds.x,y:bounds.y,id:21}]});
+        await cdp('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:bounds.x+bounds.radius*fraction,y:bounds.y,id:21}]});
+        await advance(.06);const axis=await evaluate('__smoke.player1.touchAxis');
+        await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});return axis;
+      };
+      assert.deepEqual(await sampleAxis(dead/2),[0,0],`${size}/${dead}: inside dead zone`);
+      const quarter=await sampleAxis(dead+(1-dead)*.25);assert.ok(Math.abs(quarter[0]-.25)<.001&&Math.abs(quarter[1])<.001,`${size}/${dead}: smooth normalized deflection ${quarter}`);
+      const full=await sampleAxis(1.3);assert.ok(Math.abs(full[0]-1)<.001&&Math.abs(full[1])<.001,`${size}/${dead}: captured drag clamps at full speed`);
+    }
+    await evaluate('__smoke.resetControlDefaults()');await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});
   });
   await check('Touch action buttons, smart aim and direct arena aiming work on foot',async()=>{
     await arrange('warehouse');await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -490,6 +514,54 @@ async function runTouchTests(){
   });
 }
 
+
+async function runIteration5BTests(){
+  await check('Iteration 5B: all six missions unlock gates, activate checkpoints and seal boss arenas',async()=>{
+    for(let level=1;level<=6;level++){
+      await evaluate(`shadowBean.edition.startStage(${level})`);await freezeCombat();
+      const result=await evaluate(`(()=>{const s=__smoke,m=s.mission,b=s.boss,e=b.entity,before=e.hp;s.hitEnemy(e,1,0,0);if(b.vehicle)s.damageVehicle(e,1);s.updateBoss(1);const dormant=e.hp===before&&b.controller.phase==='INTRO',blocked=!s.circleFree(0,6,.5);s.player1.root.position.set(0,0,11);const switched=s.activateMissionSwitch(s.player1),first=m.gates[0].open,banner=m.message;s.player1.root.position.set(0,0,3);s.updateMission(0);const wave=m.wave.length,zone=m.zone;for(const guard of m.wave){guard.dead=true;guard.root.visible=false;}if(m.escort){m.escort.destroyed=true;m.escort.driver=null;}s.updateMission(0);const second=m.gates[1].open;s.player1.root.position.set(0,0,-5);s.updateMission(0);const checkpoint=m.checkpoint,checkpointBanner=m.message;s.player1.root.position.set(0,0,-11);s.updateMission(0);return {dormant,blocked,switched,first,banner,wave,zone,second,checkpoint,checkpointBanner,final:m.zone,sealed:m.gates[1].sealed,phase:b.controller.phase,arrow:!!m.arrow.geometry.attributes.position,par:s.STAGES[${level-1}].parTimeMs};})()`);
+      assert.equal(result.dormant,true);assert.equal(result.blocked,true);assert.equal(result.switched,true);assert.equal(result.first,true);assert.equal(result.banner,'ZONE CLEARED — GATE UNLOCKED!');assert.ok(result.wave>=3);assert.equal(result.zone,2);assert.equal(result.second,true);assert.equal(result.checkpoint,true);assert.equal(result.checkpointBanner,'CHECKPOINT REACHED');assert.equal(result.final,3);assert.equal(result.sealed,true);assert.equal(result.phase,'INTRO');assert.equal(result.arrow,true);assert.ok(result.par>=90000&&result.par<=150000);
+    }
+  });
+  await check('Iteration 5B: checkpoint death and retry preserve run costs and reset the boss',async()=>{
+    await evaluate('shadowBean.edition.startStage(1)');await reachBoss();await freezeCombat();
+    const before=(await state()).progress.records['1']?.deaths||0;
+    await evaluate('__smoke.mission.run.elapsedMs=123000;__smoke.player1.spawnProtection=__smoke.player1.invulnerable=0;__smoke.damageActor(__smoke.player1,9999,1,0)');
+    assert.equal((await state()).gameOver,true);assert.equal(await evaluate('document.getElementById("checkpointRetry").hidden'),false);assert.equal((await state()).progress.records['1'].deaths,before+1);
+    await click('#checkpointRetry');const retry=await state();assert.equal(retry.gameOver,false);assert.equal(retry.mission.zone,2);assert.equal(retry.mission.checkpoint,true);assert.equal(retry.mission.run.deaths,1);assert.ok(retry.mission.run.elapsedMs>=123000);assert.equal(retry.player.hp,retry.player.maxHp);assert.equal(retry.boss.hp,retry.boss.maxHp);
+    await evaluate('__smoke.player1.root.position.set(0,0,-11);__smoke.updateMission(0)');assert.equal((await state()).mission.zone,3);
+    await evaluate('__smoke.player1.spawnProtection=__smoke.player1.invulnerable=0;__smoke.damageActor(__smoke.player1,9999,1,0)');await click('#matchReplay');assert.equal((await state()).mission.zone,1);assert.equal((await state()).mission.run.deaths,0);assert.equal((await state()).mission.checkpoint,false);
+    await evaluate('shadowBean.edition.startStage(1,true)');await reachBoss();await freezeCombat();await evaluate('for(const p of __smoke.activePlayers()){p.spawnProtection=p.invulnerable=0;__smoke.damageActor(p,9999,1,0)}');assert.equal(await evaluate('document.getElementById("checkpointRetry").hidden'),true,'checkpoint retry is solo campaign only');
+  });
+  await check('Iteration 5B: stage records persist best time, score, deaths and independent star goals',async()=>{
+    await evaluate('shadowBean.edition.startStage(2);delete __smoke.progress.records[2]');
+    const first=await evaluate(`(()=>{const s=__smoke,m=s.mission;m.run.elapsedMs=140000;s.recordStageDeath();s.completeStage();const saved=JSON.parse(localStorage.getItem('shadow-bean-step4')).records[2];return {saved,tips:document.getElementById('clearTips').textContent,stats:document.getElementById('clearStats').textContent};})()`);
+    assert.equal(first.saved.bestTimeMs,140000);assert.equal(first.saved.bestScore,500);assert.equal(first.saved.deaths,1);assert.equal(first.saved.stars,1);assert.deepEqual(first.saved.goals,[true,false,false]);assert.match(first.tips,/Finish without dying/);assert.match(first.tips,/Clear 39s faster/);assert.match(first.stats,/NEW BEST!/);
+    await evaluate('shadowBean.edition.startStage(2);__smoke.mission.run.elapsedMs=130000;__smoke.completeStage()');let r=(await state()).progress.records['2'];assert.equal(r.stars,2);assert.equal(r.bestTimeMs,130000);assert.equal(r.deaths,1);assert.deepEqual(r.goals,[true,true,false]);assert.doesNotMatch(await evaluate('document.getElementById("clearTips").textContent'),/Star 2:/);
+    await evaluate('shadowBean.edition.startStage(2);Object.assign(__smoke.mission.run,{elapsedMs:200000,kills:12,styleKills:4,shots:10,hits:8});__smoke.recordStageDeath();__smoke.completeStage()');r=(await state()).progress.records['2'];assert.equal(r.stars,3);assert.equal(r.bestTimeMs,130000);assert.equal(r.bestScore,3000);assert.equal(r.deaths,2);assert.deepEqual(r.goals,[true,true,true]);
+    await evaluate('shadowBean.edition.startStage(2);__smoke.mission.run.elapsedMs=80000;__smoke.completeStage();shadowBean.edition.showPage("levels")');assert.match(await evaluate(`document.querySelector('[data-level="2"]').textContent`),/★★★.*1:20.0/);r=(await state()).progress.records['2'];assert.equal(r.bestTimeMs,80000);assert.equal(r.bestScore,3000);
+    const saved=(await state()).progress;await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'records survive reload');assert.deepEqual((await state()).progress,saved);
+  });
+  await check('Iteration 5B: boss thresholds pulse for 0.6 seconds and unlock faster combined patterns',async()=>{
+    for(const level of [1,3,6]){
+      await evaluate(`shadowBean.edition.startStage(${level})`);await reachBoss();await freezeCombat();
+      const result=await evaluate(`(()=>{const s=__smoke,b=s.boss,e=b.entity,c=b.controller,hit=()=>b.vehicle?s.damageVehicle(e,99999):s.hitEnemy(e,99999,0,0);hit();s.updateBoss(0);const phase=b.phase,pulse=c.shiftRemaining,ring=c.shiftRing.visible,message=s.mission.message,hp=e.hp;hit();const immune=e.hp===hp;s.updateBoss(.3);const halfway=c.shiftRemaining,scale=c.shiftRing.scale.x;s.updateBoss(.3);const released=!c.invulnerable&&!c.shiftRing.visible;hit();s.updateBoss(0);const final=b.phase,finalMessage=s.mission.message;s.updateBoss(.6);s.updateBoss(0);const stable=b.phase;s.updateBoss(c.timer/(1+(c.tier-1)*.18));const attack=c.phase;s.updateBoss(.6);return {phase,pulse,ring,message,immune,halfway,scale,released,final,finalMessage,stable,tier:c.tier,attack,combined:c.data.comboShots};})()`);
+      assert.equal(result.phase,2);assert.equal(result.pulse,.6);assert.equal(result.ring,true);assert.equal(result.message,'PHASE 2 — OVERDRIVE!');assert.equal(result.immune,true);assert.ok(Math.abs(result.halfway-.3)<1e-9);assert.ok(result.scale>1);assert.equal(result.released,true);assert.equal(result.final,3);assert.equal(result.finalMessage,'FINAL PHASE — DESPERATE ASSAULT!');assert.equal(result.stable,3);assert.equal(result.tier,3);assert.equal(result.attack,'ATTACK');assert.ok(result.combined>0);
+    }
+  });
+  await check('Iteration 5B: legacy saves migrate, malformed records normalize and camera intro skips',async()=>{
+    const original=(await state()).progress;
+    await evaluate(`localStorage.setItem('shadow-bean-step4',JSON.stringify({beans:17,unlocked:4,tiers:{armor:1,core:2,weapon:0,chassis:0},controls:{buttonSize:'small'},records:{2:{bestTimeMs:-2,bestScore:-99,deaths:3.9,stars:9},7:{stars:3}}}))`);await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'save migration');let p=(await state()).progress;assert.equal(p.beans,17);assert.equal(p.tiers.core,2);assert.equal(p.controls.buttonSize,'small');assert.deepEqual(p.records['2'],{bestTimeMs:null,bestScore:0,deaths:3,stars:3,goals:[true,true,true]});assert.equal(p.records['7'],undefined);
+    await evaluate(`localStorage.setItem('shadow-bean-step4',${JSON.stringify(JSON.stringify(original))})`);await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'restore progress');
+    await evaluate('shadowBean.edition.startStage(6)');const camera=await evaluate(`(()=>{const s=__smoke,target=s.player1.root.position.clone();s.missionCamera(target,0);const pan=target.z;s.skipStageIntro();const skipped=s.mission.introRemaining;return {pan,skipped};})()`);assert.ok(camera.pan>=6&&camera.pan<6.5);assert.equal(camera.skipped,0);
+    await reachBoss();const orbit=await evaluate(`(()=>{const s=__smoke;s.boss.entity.dead=true;s.updateBoss(.01);s.updateMission(.5);const t=s.player1.root.position.clone();s.missionCamera(t,.5);return {height:s.cameraOffset.y,x:s.cameraOffset.x,target:t.distanceTo(s.boss.entity.root.position),phase:s.boss.controller.phase};})()`);assert.equal(orbit.phase,'FINISHING');assert.equal(orbit.height,18);assert.ok(orbit.x>0);assert.equal(orbit.target,0);
+  });
+  await check('Iteration 5B: wireless snapshots reproduce mission gates, checkpoint and boss phase',async()=>{
+    await evaluate('shadowBean.edition.startStage(3,true)');await reachBoss();
+    const result=await evaluate(`(()=>{const s=__smoke,m=s.mission;s.boss.entity.hp=s.boss.maxHp*.6;s.updateBoss(0);const snap=s.makeNetSnapshot();m.zone=1;m.checkpoint=false;s.boss.phase=1;s.applyNetSnapshot(snap);return {zone:m.zone,checkpoint:m.checkpoint,sealed:m.gates[1].sealed,phase:s.boss.phase,shift:s.boss.controller.shiftRemaining,enemies:s.enemies.length,snapshotEnemies:snap.e.length};})()`);assert.equal(result.zone,3);assert.equal(result.checkpoint,true);assert.equal(result.sealed,true);assert.equal(result.phase,2);assert.equal(result.shift,.6);assert.equal(result.enemies,result.snapshotEnemies);
+  });
+}
+
 async function runStep4Tests(){
   await check('Step 4: main menu, locked level select and settings navigation',async()=>{
     await click('#menuButton');const before=(await state()).time;await down('KeyW');await sleep(120);await up('KeyW');assert.equal((await state()).time,before,'Focused menu buttons do not start gameplay');await click('[data-page="main"] [data-page-link="levels"]');
@@ -503,18 +575,18 @@ async function runStep4Tests(){
     await check(`Step 4 campaign level ${level}: menu navigation, objective, boss and stage clear`,async()=>{
       if(level===1){await evaluate('shadowBean.edition.showPage("main")');await click('#startCampaign');}
       else await click('#nextStage');
-      await freezeCombat();const current=await state();assert.equal(current.mode,'campaign');assert.equal(current.stage,level);assert.ok(current.boss.hp>=400);assert.equal(current.players.length,1);
+      await reachBoss();await freezeCombat();const current=await state();assert.equal(current.mode,'campaign');assert.equal(current.stage,level);assert.ok(current.boss.hp>=400);assert.equal(current.players.length,1);
       assert.equal(await evaluate('document.getElementById("objective").hidden'),false);assert.equal(await evaluate('document.getElementById("bossHUD").hidden'),false);
       assert.ok(current.hazards.length>=2);assert.equal(current.map,level===5?'ocean':'warehouse');
       if([2,3,4,5].includes(level))assert.equal(current.boss.vehicle,true);
       if(level===3)assert.ok(current.enemies.some(e=>e.hp===220),'Fortress armored squad');
-      if(level===4)assert.ok(await evaluate('__smoke.enemies.filter(e=>e.sniper).length===2'),'Two elevated sniper nests');
+      if(level===4)assert.ok(await evaluate('__smoke.enemies.slice(0,5).filter(e=>e.sniper).length===2'),'Two elevated sniper nests');
       if(level===6){
-        const phases=await evaluate(`(()=>{const s=__smoke,b=s.boss,e=b.entity,phases=[];for(let n=0;n<2;n++){s.hitEnemy(e,99999,0,0);s.updateBoss(0);phases.push({phase:b.phase,alive:!e.dead,enemies:s.enemies.length});}return phases;})()`);
+        const phases=await evaluate(`(()=>{const s=__smoke,b=s.boss,e=b.entity,phases=[];for(let n=0;n<2;n++){s.hitEnemy(e,99999,0,0);s.updateBoss(0);phases.push({phase:b.phase,alive:!e.dead,enemies:s.enemies.length});s.updateBoss(.6);}return phases;})()`);
         assert.deepEqual(phases.map(p=>p.phase),[2,3]);assert.ok(phases.every(p=>p.alive));assert.ok(phases[1].enemies>phases[0].enemies,'Reinforcement waves spawn at phase transitions');
       }
       const before=(await state()).progress.beans;
-      await evaluate(`(()=>{const s=__smoke;if(s.boss.vehicle)s.damageVehicle(s.boss.entity,99999);for(const v of s.vehicles)if(v.driver==='enemy')s.damageVehicle(v,99999);for(const e of s.enemies)s.hitEnemy(e,99999,0,0);s.updateBoss(0);})()`);
+      await evaluate(`(()=>{const s=__smoke;if(s.boss.vehicle){for(let i=0;i<3;i++){s.damageVehicle(s.boss.entity,99999);s.updateBoss(0);s.updateBoss(.6);}}else if(s.boss.phase<3){for(let i=0;i<2;i++){s.hitEnemy(s.boss.entity,99999,0,0);s.updateBoss(0);s.updateBoss(.6);}}for(const v of s.vehicles)if(v.driver==='enemy')s.damageVehicle(v,99999);for(const e of s.enemies)s.hitEnemy(e,99999,0,0);s.updateBoss(0);})()`);
       const cleared=await state();assert.equal(cleared.stageCleared,true);assert.equal(cleared.paused,true);assert.ok(cleared.progress.beans>before);assert.equal(cleared.progress.unlocked,Math.min(6,level+1));
       assert.equal(await evaluate('document.querySelector("[data-page=clear]").hidden'),false);
       if(level===1){await click('[data-page="clear"] [data-page-link="shop"]');await click('#shopBack');assert.equal(await evaluate('document.querySelector("[data-page=clear]").hidden'),false,'Shop returns to stage clear');}
@@ -616,7 +688,29 @@ async function runStep4Tests(){
   await check('Wireless lobby offers same-device, WebRTC and LAN selection',async()=>{
     await evaluate('shadowBean.edition.showPage("main")');await click('#openLobby');assert.equal(await evaluate('document.querySelector("[data-page=lobby]").hidden'),false);assert.deepEqual(await evaluate('[...document.querySelector("#lobbyConnection").options].map(o=>o.value)'),['local','rtc','lan']);assert.equal(await evaluate('document.querySelector("#lobbyStart").disabled'),false);await click('#lobbyStart');assert.equal((await state()).mode,'coop');
   });
+  await check('Iteration 5A: control and camera settings update layout and persist locally',async()=>{
+    await evaluate('shadowBean.edition.startTraining("warehouse");shadowBean.edition.showPage("settings")');
+    const result=await evaluate(`(()=>{const s=__smoke;s.setControlSetting('buttonSize','large');s.setControlSetting('buttonOpacity',35);s.setControlSetting('stickDeadZone',30);s.setControlSetting('aimAssist','off');s.setControlSetting('cameraShake','high');document.body.classList.add('touch-ui');document.body.classList.remove('controls-hidden');const saved=JSON.parse(localStorage.getItem('shadow-bean-step4'));const stick=document.getElementById('touchStick').getBoundingClientRect(),fire=document.querySelector('[data-touch=fire]').getBoundingClientRect();return {controls:saved.controls,scale:getComputedStyle(document.documentElement).getPropertyValue('--touch-scale').trim(),opacity:getComputedStyle(document.documentElement).getPropertyValue('--touch-opacity').trim(),stick:stick.width,fire:fire.width,aim:document.documentElement.dataset.aimAssist,shake:document.documentElement.dataset.cameraShake};})()`);
+    assert.deepEqual(result.controls,{buttonSize:'large',buttonOpacity:.35,stickDeadZone:.3,aimAssist:false,cameraShake:'high'});assert.equal(result.scale,'1.22');assert.equal(result.opacity,'0.35');assert.equal(result.aim,'off');assert.equal(result.shake,'high');assert.ok(result.stick>136&&result.fire>64,'Large preset changes touch layout');
+    const defaults=await evaluate('shadowBean.edition.resetControlDefaults()');assert.deepEqual(defaults,{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal'});assert.deepEqual((await state()).progress.controls,defaults);
+  });
+  await check('Iteration 5A: enemies expose perception transitions, cones and three archetypes',async()=>{
+    await evaluate('shadowBean.edition.startTraining("warehouse")');
+    const result=await evaluate(`(()=>{const s=__smoke,e=s.enemies.find(e=>!e.inVehicle),cover=s.obstacles.splice(0);try{s.player.root.position.set(0,0,0);s.player.lastShot=-99;e.dead=false;e.disarmed=0;e.root.position.set(0,0,-8);e.yaw=e.fov*.75;e.root.rotation.y=e.yaw;e.alert=0;e.aiState='PATROL';e.suspicion=0;e.cooldown=999;e.windup=0;s.updateEnemy(e,.02);const suspicious=e.aiState;e.yaw=0;e.root.rotation.y=0;s.updateEnemy(e,.02);const attack=e.aiState;return {suspicious,attack,archetypes:[...new Set(s.enemies.slice(0,5).map(x=>x.archetype))].sort(),cones:s.enemies.slice(0,5).every(x=>x.visionCone&&x.visionCone.visible)};}finally{s.obstacles.push(...cover);}})()`);
+    assert.equal(result.suspicious,'SUSPICIOUS',JSON.stringify(result));assert.equal(result.attack,'ATTACK');assert.deepEqual(result.archetypes,['gunner','rusher','sniper']);assert.equal(result.cones,true);
+  });
+  await check('Iteration 5A: boss pattern controller telegraphs, attacks and recovers',async()=>{
+    await evaluate('shadowBean.edition.startStage(6)');await reachBoss(false);await click('#pauseButton');await freezeCombat();
+    const result=await evaluate(`(()=>{const s=__smoke,c=s.boss.controller,cycles=[],intro={phase:c.phase,invulnerable:c.invulnerable};s.updateBoss(c.timer);for(let i=0;i<4;i++){const phases=[c.phase],pattern=c.pattern,invulnerable=c.invulnerable;s.updateCampaignHUD();const warning=document.getElementById('bossBannerText').textContent;s.updateBoss(c.timer);phases.push(c.phase);s.updateBoss(c.timer);phases.push(c.phase);s.updateCampaignHUD();cycles.push({pattern,phases,invulnerable,banner:document.getElementById('bossBanner').textContent,staggered:document.getElementById('bossBanner').classList.contains('staggered'),warning});s.updateBoss(c.timer);}return {intro,cycles};})()`);
+    assert.deepEqual(result.intro,{phase:'INTRO',invulnerable:true});assert.deepEqual(result.cycles.map(c=>c.pattern),['SLAM','BARRAGE','SWEEP','SPIRAL']);
+    for(const cycle of result.cycles){assert.deepEqual(cycle.phases,['TELEGRAPH','ATTACK','RECOVERY']);assert.equal(cycle.invulnerable,false);assert.equal(cycle.staggered,true);assert.equal(cycle.warning,`WARNING · ${cycle.pattern}`);assert.match(cycle.banner,/BOSS STAGGERED/);assert.match(cycle.banner,/OVERHEATED/);}
+    const timing=await evaluate(`(()=>{const s=__smoke,run=steps=>{shadowBean.edition.startStage(6);prepareBoss();for(const dt of steps)s.updateBoss(dt);const c=s.boss.controller;return {phase:c.phase,timer:c.timer,pattern:c.pattern,count:c.attackCount,invulnerable:c.invulnerable};};const large=run([6.75]),small=run(Array(675).fill(.01));return {large,small};})()`);
+    assert.equal(timing.large.phase,'TELEGRAPH');assert.equal(timing.large.pattern,'BARRAGE');assert.equal(timing.large.count,1);assert.equal(timing.large.invulnerable,false);assert.ok(Math.abs(timing.large.timer-.8)<1e-9);assert.ok(Math.abs(timing.large.timer-timing.small.timer)<1e-9);assert.deepEqual({...timing.large,timer:0},{...timing.small,timer:0});
+    const finishing=await evaluate(`(()=>{const s=__smoke;s.boss.entity.dead=true;s.updateBoss(.02);const phase=s.boss.controller.phase;s.updateBoss(s.boss.controller.timer);return {phase,done:s.boss.finishingDone,title:document.getElementById('clearTitle').textContent};})()`);
+    assert.deepEqual(finishing,{phase:'FINISHING',done:true,title:'CAMPAIGN COMPLETE'});
+  });
+  await runIteration5BTests();
   await check('Step 4: Settings resets persisted Golden Beans, upgrades and level unlocks',async()=>{
-    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
+    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0},controls:{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal'},records:{}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
   });
 }
