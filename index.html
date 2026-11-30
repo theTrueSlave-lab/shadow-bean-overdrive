@@ -55,7 +55,7 @@
     <button type="button" class="touch-action" data-touch="roll" aria-label="Dodge roll"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="14" cy="9" r="2"/><path d="m11 11-4 3 4 4 4-2-3-3 5-1M4 9a9 9 0 1 1 0 8M2 5l2 4 4-2"/></svg><span class="touch-label">ROLL</span></button>
     <button type="button" class="touch-action" data-touch="kick" aria-label="High kick"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="5" r="2"/><path d="m8 9 4 4 7-6m-7 6-5 2-3 6m6-7 3 7M8 9l-4 3m4-3 6-1m6-5 1-1m0 5h2m-4-3V2"/></svg><span class="touch-label">KICK</span></button>
     <button type="button" class="touch-action" data-touch="slow" aria-label="Toggle slow motion" aria-pressed="false"><svg data-icon="slow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4M9 6h6m-6 12 3-3 3 3"/></svg><svg data-icon="rocket" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M10 17 7 14c0-6 5-10 13-11-1 8-5 13-10 14ZM8 9H4l-2 5h5m8 2v4l-5 2v-5m-9 3 4-1-3 3m9-14 5 5"/></svg><span class="touch-label">SLOW-MO</span></button>
-    <button type="button" class="touch-action" data-touch="ride" id="touchRide" aria-label="Enter vehicle"><svg data-icon="ride" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m4 8 6 3m10-3-6 3m-2 3v7M4 8h16"/></svg><svg data-icon="exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M11 4H5l-2 7v9h8M5 5v6h6m-6 4h2m7-6 4 4-4 4m-4-4h11"/></svg><svg data-icon="switch" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m10 14 4-4m-4 0h4v4M9 18h6"/></svg><span class="touch-label">RIDE</span></button>
+    <button type="button" class="touch-action" data-touch="ride" id="touchRide" aria-label="Enter vehicle"><svg data-icon="ride" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m4 8 6 3m10-3-6 3m-2 3v7M4 8h16"/></svg><svg data-icon="exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M11 4H5l-2 7v9h8M5 5v6h6m-6 4h2m7-6 4 4-4 4m-4-4h11"/></svg><svg data-icon="use" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m10 14 4-4m-4 0h4v4M9 18h6"/></svg><span class="touch-label">RIDE</span></button>
     <button type="button" class="touch-action" data-touch="reload" aria-label="Reload"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 8a9 9 0 0 0-15-3L3 8m0-5v5h5m-4 8a9 9 0 0 0 15 3l2-3m0 5v-5h-5M10 8h5l-1 9H9zM11 11h2m-2 3h2"/></svg><span class="touch-label">RELOAD</span></button>
     <button type="button" class="touch-action" data-touch="up" id="touchUp" aria-label="Ascend" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 14 7-7 7 7m-14 5 7-7 7 7"/></svg><span class="touch-label">ALT ▲</span></button>
     <button type="button" class="touch-action" data-touch="down" id="touchDown" aria-label="Descend" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 10 7 7 7-7M5 5l7 7 7-7"/></svg><span class="touch-label">ALT ▼</span></button>
@@ -106,7 +106,9 @@
     @media(max-height:510px){body.touch-ui .touch-stick{width:calc(120px * var(--touch-scale));height:calc(120px * var(--touch-scale));bottom:calc(68px + env(safe-area-inset-bottom))}body.touch-ui .touch-dpad{bottom:calc(68px + env(safe-area-inset-bottom))}body.touch-ui .touch-actions{bottom:calc(68px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,calc(62px * var(--touch-scale)));gap:calc(5px * var(--touch-scale))}body.touch-ui .touch-action{min-height:calc(54px * var(--touch-scale))}body.touch-ui .touch-fire{grid-column:span 2;min-height:calc(64px * var(--touch-scale))}body.touch-ui .vitals{margin-top:10px;width:135px}body.touch-ui .roll-stat,body.touch-ui .time-stat{margin-top:7px}body.touch-ui .brand .subtitle,body.touch-ui .brand .eyebrow,body.touch-ui .radar{display:none}body.touch-ui .p2-hud{bottom:64px;left:155px;font-size:8px;max-width:26vw}body.touch-ui .map-control{max-width:250px}body.touch-ui .right{min-width:0}body.touch-ui .score-row>div:first-child{display:none}}
     .controls-feel{margin:18px 0 0;padding:16px;border:1px solid #829b6a55;background:#0b1713aa;text-align:left}.controls-feel h3{margin:0 0 11px;color:#dfffaa;font:800 12px 'Courier New',monospace;letter-spacing:2px}.controls-feel h4{margin:15px 0 7px;color:#b8d58c;font:700 10px 'Courier New',monospace;letter-spacing:1.5px}.controls-feel .setting-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(130px,1.2fr);align-items:center;gap:10px;padding:5px 0}.controls-feel .setting-row>label{font-size:10px;color:#c2d0bb}.controls-feel output{color:#f2ffcb;font:700 10px 'Courier New',monospace;text-align:right}.controls-feel input[type=range]{width:100%;padding:0;border:0}.controls-feel select{padding:7px}.controls-feel .setting-note{margin:8px 0 0;font:9px/1.5 'Courier New',monospace;color:#899c89}.boss-banner{position:fixed;left:50%;top:116px;transform:translateX(-50%) scale(.96);z-index:6;padding:10px 22px;border:1px solid #ff916e99;background:#160f14e8;color:#ffe1c7;font:800 13px 'Courier New',monospace;letter-spacing:2px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;text-align:center;white-space:nowrap}.boss-banner.active{opacity:1;transform:translateX(-50%) scale(1)}.boss-banner.staggered{border-color:#f7d56c;color:#ffe9a0;box-shadow:0 0 28px #e7a84555}.boss-banner small{display:block;margin-top:5px;font-size:9px;letter-spacing:1px;color:#ffac8f}@media(max-width:600px){.controls-feel .setting-row{grid-template-columns:1fr}.controls-feel output{text-align:left}.boss-banner{top:170px;max-width:calc(100vw - 24px);white-space:normal;font-size:10px;padding:9px 12px}}
   </style>
-  <div id="objective" class="objective" hidden><strong id="objectiveTitle"></strong><small id="objectiveText"></small></div>
+  <button id="objective" class="objective" type="button" aria-label="Show full objective briefing" hidden><strong id="objectiveTitle"></strong><small id="objectiveText"></small><span id="objectiveDistance" aria-label="Distance to objective"></span></button>
+  <div id="objectiveBriefing" class="objective-briefing" role="status" hidden></div>
+  <div id="objectivePrompt" class="objective-prompt" hidden></div>
   <div id="bossHUD" class="boss-hud" hidden><div class="boss-label"><span id="bossName"></span><span id="bossValue"></span></div><div class="bar"><i id="bossHP"></i></div></div><div id="bossBanner" class="boss-banner"><span id="bossBannerText"></span><small id="bossBannerSub"></small></div>
   <div id="p2HUD" class="p2-hud" hidden><div id="matchScore"></div><div id="p2Stats"></div><small>ARROWS move · IJKL aim / auto-aim · ENTER or / fire<br>RIGHT SHIFT roll · O / RIGHT CTRL ride · P kick · [ ] weapons</small></div>
   <div class="edition-mode-label">FINAL COMPLETE EDITION · OFFLINE · <span id="gamepadStatus">Keyboard controls active</span></div>
@@ -145,6 +147,13 @@
     body.mobile-hud .hud{padding:12px}body.mobile-hud .brand>.eyebrow,body.mobile-hud .brand>h1,body.mobile-hud .brand>.subtitle,body.mobile-hud .controls,body.mobile-hud .top-center,body.mobile-hud .radar,body.mobile-hud .score-row>div:first-child{display:none}
     body.mobile-hud .vitals{margin-top:52px}body.mobile-hud .right{position:absolute;top:8px;right:max(12px,env(safe-area-inset-right));min-width:0;max-width:none}body.mobile-hud .map-control{width:auto;max-width:none;gap:0}body.mobile-hud .map-control>button:not(#pauseButton){display:none}body.mobile-hud #pauseButton{width:84px;min-height:44px;padding:0 8px;font-size:11px}
     body.mobile-hud .objective,body.mobile-hud .boss-hud{left:calc((100% - 104px)/2);width:min(560px,calc(100vw - 128px));max-width:none;transform:translateX(-50%)}
+  </style>
+  <style id="iteration7Styles">
+    #objective{appearance:none;pointer-events:auto;touch-action:manipulation;cursor:pointer;color:var(--ink);text-align:left;gap:5px;font:700 11px/14px 'Courier New',monospace;padding:4px 6px}#objective:focus-visible{outline:2px solid var(--acid);outline-offset:2px}#objective strong,#objective small{flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;font:inherit;white-space:nowrap}#objective strong:after{content:'•';margin-left:5px;color:#b7d9a0}#objective small{flex:1}#objectiveDistance{flex:0 0 auto;font-size:.9em;padding-left:4px;border-left:1px solid #91cda655;color:#abfbe1;white-space:nowrap}
+    body.mobile-hud #objective{left:calc((100% - 96px)/2);width:min(560px,calc(100vw - 112px));font-size:clamp(8px,2.45vw,11px)}
+    .objective-briefing{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:6;width:min(560px,calc(100vw - 24px));padding:8px 12px;border:1px solid #9aeabc66;border-radius:9px;background:#10291dc4;backdrop-filter:blur(3px);color:#ecffdf;text-align:center;font:700 11px/1.45 'Courier New',monospace;pointer-events:none}
+    .objective-prompt{position:fixed;z-index:8;padding:7px 10px;border:1px solid #7fffd0;border-radius:7px;background:#07251ee8;color:#c4ffe7;transform:translate(-50%,-100%);font:700 10px/1.3 'Courier New',monospace;white-space:nowrap;pointer-events:none}
+    #touchRide.objective-use{border:2px solid #83ffd7;background:#145540ee;color:#dcfff0;box-shadow:0 0 22px #72ffc488,inset 0 0 12px #90ffd033;animation:objective-use-glow 1s ease-in-out infinite alternate}#touchRide.objective-use .touch-label{display:block!important}@keyframes objective-use-glow{to{box-shadow:0 0 32px #72ffc4bb,inset 0 0 16px #90ffd044}}
   </style>
   <button id="networkLeave" hidden>LEAVE WIRELESS MATCH</button>
   <script>
@@ -534,7 +543,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       }
       shotQueued=false;player.root.position.set(v.root.position.x,0,v.root.position.z);player.yaw=v.yaw;player.root.rotation.y=v.yaw;
     }
-    function updateVehicles(dt){for(const v of vehicles){if(v.map!==currentMap||v.destroyed||!encounterActive(v)||v.boss&&boss?.controller?.invulnerable)continue;v.hitCooldown=Math.max(0,v.hitCooldown-dt);v.fireCooldown=Math.max(0,v.fireCooldown-dt*(v.driver==='enemy'?difficulty().fireRate:1));v.rocketCooldown=Math.max(0,(v.rocketCooldown||0)-dt);
+    function updateVehicles(dt){for(const v of vehicles){if(v.map!==currentMap||v.destroyed||mission?.relocations.has(v.pilot)||!encounterActive(v)||v.boss&&boss?.controller?.invulnerable)continue;v.hitCooldown=Math.max(0,v.hitCooldown-dt);v.fireCooldown=Math.max(0,v.fireCooldown-dt*(v.driver==='enemy'?difficulty().fireRate:1));v.rocketCooldown=Math.max(0,(v.rocketCooldown||0)-dt);
       if(v.driver==='enemy'&&v.pilot&&!v.pilot.dead){
         const targetActor=activePlayers().filter(p=>p.hp>0).sort((a,b)=>a.root.position.distanceToSquared(v.root.position)-b.root.position.distanceToSquared(v.root.position))[0]||player1;v.targetActor=targetActor;
         const p=v.pilot,target=targetActor.vehicle?targetActor.vehicle.root.position:targetActor.root.position,dx=target.x-v.root.position.x,dz=target.z-v.root.position.z,d=Math.hypot(dx,dz),targetYaw=Math.atan2(dx,dz);let desired=targetYaw+(v.type==='boat'&&d<10?1:0);
@@ -635,7 +644,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     function setEnemyState(e,state,x=e.lastKnownX,z=e.lastKnownZ){if(e.aiState===state)return;e.aiState=state;e.stateTimer=state==='SUSPICIOUS'?.8:state==='SEARCH'?3.5:0;e.searchTimer=state==='SEARCH'?3.5:0;if(Number.isFinite(x)){e.lastKnownX=x;e.lastKnownZ=z;e.stimulusX=x;e.stimulusZ=z;}if(state==='ATTACK'){e.alert=6;sound.alert?.();}if(state==='INVESTIGATE'){e.goalX=e.lastKnownX;e.goalZ=e.lastKnownZ;}if(state==='PATROL'){e.suspicion=0;e.alert=0;}}
     function updateEnemyIndicator(e,dt){const q=e.indicatorQuestion,b=e.indicatorBang;if(!q||!b)return;const state=e.aiState||'PATROL',question=state==='SUSPICIOUS'||state==='INVESTIGATE'||state==='SEARCH',bang=state==='ATTACK';const target=question||bang?1:0;const fade=1-Math.exp(-dt*8);q.material.opacity+=(question-q.material.opacity)*fade;b.material.opacity+=(bang-b.material.opacity)*fade;if(question){q.material.color.setHex(state==='INVESTIGATE'?0xffa33f:state==='SEARCH'?0xffd276:0xffe0a0);q.scale.setScalar(.72+Math.sin(elapsed*8)*.06+(state==='SUSPICIOUS'?Math.min(1,e.stateTimer/.8)*.12:0));}if(bang)b.scale.setScalar(.82+Math.sin(elapsed*24)*.045);q.position.set(e.root.position.x,e.root.position.y+(2.2*CHARACTER_VISUAL_SCALE+1.25)*e.root.scale.y,e.root.position.z);b.position.copy(q.position);q.quaternion.copy(camera.quaternion);b.quaternion.copy(camera.quaternion);if(e.visionCone){e.visionCone.visible=!e.dead;e.visionCone.material.opacity+=(state==='ATTACK'?.12:state==='SUSPICIOUS'?.085:state==='INVESTIGATE'?.07:.045-e.visionCone.material.opacity)*Math.min(1,dt*6);}}
     function updateEnemy(e,dt,realDt=dt){
-      if(e.inVehicle||!encounterActive(e)||e.boss&&boss?.controller?.invulnerable)return;
+      if(mission?.relocations.has(e)||e.inVehicle||!encounterActive(e)||e.boss&&boss?.controller?.invulnerable)return;
       if(e.dead){e.deathTimer-=realDt;if(e.indicatorQuestion)e.indicatorQuestion.material.opacity=0;if(e.indicatorBang)e.indicatorBang.material.opacity=0;if(e.visionCone)e.visionCone.visible=false;if(e.deathTimer<=0){if(mode!=='training')return;respawnEnemy(e);return;}if(e.deathTimer>ENEMY_RESPAWN_TIME-1.7){moveActor(e,e.knockX*dt,e.knockZ*dt,ENEMY_RADIUS);e.knockX*=Math.exp(-2*dt);e.knockZ*=Math.exp(-2*dt);e.corpseVy-=20*dt;e.corpseY+=e.corpseVy*dt;if(e.corpseY<-.32){e.corpseY=-.32;if(e.corpseVy< -2){e.corpseVy=-e.corpseVy*.24;burst(e.root.position.x,.1,e.root.position.z,0x74806a,4,1);}else e.corpseVy=0;}e.pivot.position.y=1.1+e.corpseY;e.pivot.rotation.x+=dt*7;e.pivot.rotation.z+=dt*e.deathSpin;pose(e,dt,0);}else e.root.visible=false;return;}
       const p=e.root.position,pp=player.root.position,dx=pp.x-p.x,dz=pp.z-p.z,dist=Math.hypot(dx,dz),los=clearLine(p.x,p.z,pp.x,pp.z,.08),archetype=ARCHETYPES[e.archetype]||ARCHETYPES.gunner;const fx=Math.sin(e.yaw),fz=Math.cos(e.yaw),forward=(dx*fx+dz*fz)/(dist||1),angle=Math.acos(clamp(forward,-1,1)),direct=los&&(dist<=(e.attackRange||archetype.attack))&&(angle<=(e.fov||archetype.fov)/2||e.alert>=6||dist<2.2),peripheral=los&&dist<=(e.awareness||archetype.awareness)&&angle<=(e.fov||archetype.fov)*1.65,heard=gameTime-(player.lastShot||-10)<.22&&dist<15;
       e.cooldown=Math.max(0,e.cooldown-dt*difficulty().fireRate);e.disarmed=Math.max(0,(e.disarmed||0)-dt);if(e.disarmed===0){for(const hand of e.weaponModels)for(let slot=0;slot<WEAPONS.length;slot++)hand[slot].visible=slot===0;}e.alert=Math.max(0,e.alert-dt);e.navTimer-=dt;e.strafeTimer-=dt;if(e.strafeTimer<=0){e.strafe*=-1;e.strafeTimer=range(2.2,4.5);}
@@ -681,7 +690,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     function touchEnabled(){return touch.mode==='on'||touch.mode==='auto'&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);}
     function resetTouch(){const captures=[$('touchStick'),$('touchDpad'),canvas,...document.querySelectorAll('[data-touch]')],ids=[touch.stickId,touch.aimId,...touch.directions.keys(),...touch.buttons.keys()];touch.stickId=touch.aimId=null;touch.buttons.clear();touch.directions.clear();touch.active=false;touch.overrideUntil=0;for(const element of captures)for(const id of ids)if(id!==null&&element.hasPointerCapture(id))element.releasePointerCapture(id);$('stickKnob').style.transform='';document.querySelectorAll('.touch-action,[data-direction]').forEach(b=>{b.classList.remove('pressed');if(b.hasAttribute('data-direction'))b.setAttribute('aria-pressed','false');});for(const p of [player1,player2]){p.touchAxis=[0,0];p.touchFire=p.touchUp=p.touchDown=false;}}
     function touchAction(action){sound.unlock();if(networkGuest())net.actions.push(action);else performAction(touchActor(),action);}
-    function updateTouchUI(){const enabled=touchEnabled(),mobileHUD=enabled||innerWidth<=850,playing=started&&!gameOver&&$('editionMenu').hidden,p=touchActor(),heli=p.vehicle?.type==='heli',near=!p.vehicle&&started&&!paused&&asPlayer(p,()=>nearestVehicle());const uiKey=[enabled,mobileHUD,playing,paused,mode,touch.mode,sound.muted,networkGuest(),p.vehicle?.type,mission?.zone,nearMissionSwitch(p),!!near,!!p.beanTime].join('|');if(touch.uiKey===uiKey)return;touch.uiKey=uiKey;document.body.classList.toggle('touch-ui',enabled);document.body.classList.toggle('mobile-hud',mobileHUD);document.body.classList.toggle('controls-hidden',!playing||paused);document.body.dataset.gameMode=mode;$('pauseButton').hidden=!playing;$('touchModeButton').textContent='📱 TOUCH UI: '+touch.mode.toUpperCase();$('soundModeButton').textContent='🔊 SOUND: '+(sound.muted?'OFF':'ON');$('soundModeButton').setAttribute('aria-pressed',String(!sound.muted));$('restartButton').disabled=networkGuest();$('touchUp').hidden=$('touchDown').hidden=!heli;const ride=$('touchRide'),rideState=p.vehicle?'exit':nearMissionSwitch(p)?'switch':'ride';ride.querySelector('.touch-label').textContent=rideState.toUpperCase();ride.setAttribute('aria-label',({ride:'Enter vehicle',exit:'Exit vehicle',switch:'Activate mission switch'})[rideState]);for(const icon of ride.querySelectorAll('[data-icon]'))icon.toggleAttribute('hidden',icon.dataset.icon!==rideState);ride.classList.toggle('active',!!near||rideState==='switch');const slow=document.querySelector('[data-touch=slow]');slow.querySelector('.touch-label').textContent=heli?'ROCKET':'SLOW-MO';slow.setAttribute('aria-label',heli?'Fire helicopter rocket':'Toggle slow motion');for(const icon of slow.querySelectorAll('[data-icon]'))icon.toggleAttribute('hidden',icon.dataset.icon!==(heli?'rocket':'slow'));slow.classList.toggle('active',!!p.beanTime);slow.setAttribute('aria-pressed',String(!!p.beanTime));}
+    function updateTouchUI(){const enabled=touchEnabled(),mobileHUD=enabled||innerWidth<=850,playing=started&&!gameOver&&$('editionMenu').hidden,p=touchActor(),heli=p.vehicle?.type==='heli',near=!p.vehicle&&started&&!paused&&asPlayer(p,()=>nearestVehicle());const uiKey=[enabled,mobileHUD,playing,paused,mode,touch.mode,sound.muted,networkGuest(),p.vehicle?.type,mission?.zone,nearMissionSwitch(p),!!near,!!p.beanTime].join('|');if(touch.uiKey===uiKey)return;touch.uiKey=uiKey;document.body.classList.toggle('touch-ui',enabled);document.body.classList.toggle('mobile-hud',mobileHUD);document.body.classList.toggle('controls-hidden',!playing||paused);document.body.dataset.gameMode=mode;$('pauseButton').hidden=!playing;$('touchModeButton').textContent='📱 TOUCH UI: '+touch.mode.toUpperCase();$('soundModeButton').textContent='🔊 SOUND: '+(sound.muted?'OFF':'ON');$('soundModeButton').setAttribute('aria-pressed',String(!sound.muted));$('restartButton').disabled=networkGuest();$('touchUp').hidden=$('touchDown').hidden=!heli;const ride=$('touchRide'),rideState=p.vehicle?'exit':nearMissionSwitch(p)?'use':'ride';ride.querySelector('.touch-label').textContent=rideState.toUpperCase();ride.setAttribute('aria-label',({ride:'Enter vehicle',exit:'Exit vehicle',use:'Use console to unlock gate'})[rideState]);for(const icon of ride.querySelectorAll('[data-icon]'))icon.toggleAttribute('hidden',icon.dataset.icon!==rideState);ride.classList.toggle('active',!!near||rideState==='use');ride.classList.toggle('objective-use',rideState==='use');const slow=document.querySelector('[data-touch=slow]');slow.querySelector('.touch-label').textContent=heli?'ROCKET':'SLOW-MO';slow.setAttribute('aria-label',heli?'Fire helicopter rocket':'Toggle slow motion');for(const icon of slow.querySelectorAll('[data-icon]'))icon.toggleAttribute('hidden',icon.dataset.icon!==(heli?'rocket':'slow'));slow.classList.toggle('active',!!p.beanTime);slow.setAttribute('aria-pressed',String(!!p.beanTime));}
     function updateTouchAim(){if(!touchEnabled()||!touch.active||paused||gameOver)return;const p=touchActor();if(touch.aimId!==null||performance.now()<touch.overrideUntil)return;if(!progress.controls?.aimAssist){const x=moveAxis(p,'KeyD','KeyA'),z=moveAxis(p,'KeyS','KeyW');if(x||z){const position=p.vehicle?p.vehicle.root.position:p.root.position;p.aim.set(position.x+x*12,0,position.z+z*12);}return;}pointerKnown=false;const position=p.vehicle?p.vehicle.root.position:p.root.position;const targets=[...enemies.filter(e=>!e.dead&&!e.inVehicle),...vehicles.filter(v=>v.map===currentMap&&v.driver==='enemy'&&!v.destroyed),...hazards.filter(h=>h.active&&['turret','barrel','mine'].includes(h.type)),...(mode==='pvp'?activePlayers().filter(q=>q!==p&&q.hp>0):[])];const target=targets.filter(t=>t.hp!==0&&t.root.position.distanceToSquared(position)<=28*28&&clearLine(position.x,position.z,t.root.position.x,t.root.position.z,.05)).sort((a,b)=>a.root.position.distanceToSquared(position)-b.root.position.distanceToSquared(position))[0];if(target)p.aim.copy(target.root.position);else{const x=moveAxis(p,'KeyD','KeyA'),z=moveAxis(p,'KeyS','KeyW');if(x||z)p.aim.set(position.x+x*12,0,position.z+z*12);}}
     function touchReady(){return touchEnabled()&&started&&!paused&&!gameOver&&$('editionMenu').hidden;}
     function setStick(e){
@@ -714,6 +723,8 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===touch.aimId){touch.aimId=null;touch.overrideUntil=performance.now()+2500;}},true);
     $('touchModeButton').onclick=()=>{touch.mode=({auto:'on',on:'off',off:'auto'})[touch.mode];resetTouch();try{localStorage.setItem('shadow-bean-touch-ui',touch.mode);}catch{}updateTouchUI();};
     $('controlsFeelButton').onclick=()=>showPage('settings');
+    $('objective').addEventListener('pointerdown',e=>e.stopPropagation());
+    $('objective').addEventListener('click',()=>{showObjectiveBriefing();canvas.focus({preventScroll:true});});
     for(const control of document.querySelectorAll('[data-control]')){const eventType=control.type==='range'?'input':'change';control.addEventListener(eventType,()=>setControlSetting(control.dataset.control,control.value));}
     $('soundModeButton').onclick=()=>{sound.unlock();sound.toggle();updateTouchUI();};
     $('pauseButton').onclick=()=>setPaused(true);
@@ -729,8 +740,8 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     function sendNet(v){if(net.channel&&net.channel.readyState===(net.transport==='lan'?WebSocket.OPEN:'open'))try{net.channel.send(JSON.stringify(v));}catch{lostNetwork('Connection lost.');}}
     function performAction(actor,action){if(action==='pause'){setPaused(!paused);return;}if(!started||paused||gameOver||actor.hp<=0)return;asPlayer(actor,()=>{if(action==='fire')shotQueued=true;if(action==='roll')startRoll();if(action==='kick')startKick();if(action==='reload')startReload();if(action==='ride'){if(actor.vehicle)exitVehicle();else if(!activateMissionSwitch(actor))enterVehicle(nearestVehicle());}if(action==='time'){if(actor.vehicle?.type==='heli')rocketQueued=true;else toggleBeanTime();}if(action==='nextWeapon')selectWeapon((actor.weapon+1)%5);if(/^weapon[0-4]$/.test(action))selectWeapon(+action.slice(-1));});}
     function receiveNet(raw){if(typeof raw!=='string'||raw.length>500000)return;let m;try{m=JSON.parse(raw);}catch{return;}if(!m||typeof m!=='object')return;if(m.type==='room'){$('lanCode').value=m.code;netStatus(`ROOM ${m.code}: share with Player 2.`);return;}if(m.type==='peer-ready'){net.connected=true;netStatus(net.role==='host'?'P2 connected. Select a match.':'Connected. Waiting for host.');updateLobby();return;}if(m.type==='error'){netStatus(m.message||'Room unavailable.');return;}if(m.type==='peer-left'||m.type==='end'){lostNetwork('Other player disconnected.');return;}if(m.type==='match'&&net.role==='guest'&&Number.isSafeInteger(m.match)&&m.match>net.match&&['coop','pvp'].includes(m.mode)){if(m.mode==='coop'&&Number.isInteger(m.stage)&&m.stage>=1&&m.stage<=6){net.match=m.match;net.received=-1;startStage(m.stage,true);}else if(m.mode==='pvp'&&['warehouse','ocean','chaos'].includes(m.arena)){net.match=m.match;net.received=-1;startPvp(m.arena);}else return;player=player2;keys=player2.controls;aimPoint=player2.aim;net.playing=true;for(const id of ['mapButton','difficultyButton'])$(id).disabled=true;updateLobby();return;}if(m.type==='input'&&net.role==='host'&&m.match===net.match&&Number.isSafeInteger(m.seq)&&m.seq>net.received){net.received=m.seq;net.lastInput=performance.now();player2.controls=new Set((Array.isArray(m.keys)?m.keys:[]).filter(k=>['KeyW','KeyA','KeyS','KeyD','Space','KeyC'].includes(k)).slice(0,6));if(Array.isArray(m.aim)&&m.aim.length===2&&m.aim.every(Number.isFinite))player2.aim.set(clamp(m.aim[0],-60,60),0,clamp(m.aim[1],-60,60));player2.shooting=m.fire===true;player2.touchAxis=Array.isArray(m.axis)&&m.axis.length===2&&m.axis.every(n=>Number.isFinite(n)&&Math.abs(n)<=1)?m.axis:[0,0];for(const a of (Array.isArray(m.actions)?m.actions:[]).slice(0,8))if(['fire','roll','kick','reload','ride','time','nextWeapon','pause','weapon0','weapon1','weapon2','weapon3','weapon4'].includes(a))performAction(player2,a);}if(m.type==='snapshot'&&net.role==='guest'&&m.match===net.match&&Number.isSafeInteger(m.seq)&&m.seq>net.received){net.received=m.seq;net.snapshot=m;applyNetSnapshot(m);}}
-    function makeNetSnapshot(){return {type:'snapshot',match:net.match,seq:++net.seq,mission:mission?{zone:mission.zone,cleared:mission.cleared,checkpoint:mission.checkpoint,checkpointReady:mission.beacon.ready,gates:mission.gates.map(g=>({open:g.open,sealed:g.sealed})),message:mission.message,messageTimer:mission.messageTimer,consoleActive:mission.console.active,wave:mission.wave.map(e=>enemies.indexOf(e)),escort:vehicles.indexOf(mission.escort),target:missionTarget()?.toArray(),boss:{phase:boss.phase,active:boss.active,hp:boss.entity.hp,pattern:boss.controller.pattern,patternPhase:boss.controller.phase,timer:boss.controller.timer,shiftRemaining:boss.controller.shiftRemaining,tier:boss.controller.tier}}:null,score,scores:[...pvpScore],gameOver,paused,p:[player1,player2].map(p=>({hp:p.hp,w:p.weapon,m:p.magazines,r:p.reload,yaw:p.yaw,be:p.beanEnergy,t:[p.root.position.x,p.root.position.y,p.root.position.z],v:p.vehicle?vehicles.indexOf(p.vehicle):-1,vt:p.vehicle?[p.vehicle.root.position.x,p.vehicle.root.position.y,p.vehicle.root.position.z]:[]})),e:enemies.map(e=>({d:e.dead,hp:e.hp,zone:e.encounterZone,boss:!!e.boss,archetype:e.archetype,t:[e.root.position.x,e.root.position.y,e.root.position.z]})),vs:vehicles.map(v=>({d:v.destroyed,hp:v.hp,speed:v.speed,yaw:v.yaw,driver:v.driver,t:[v.root.position.x,v.root.position.y,v.root.position.z]})),b:bullets.map(b=>b.active?{a:1,x:b.x,z:b.z,dx:b.dx,dz:b.dz,life:b.life,enemy:b.enemy,owner:b.ownerId||null,weapon:b.weapon,rocket:b.rocket}:null),h:hazards.map(h=>({a:h.active,hp:h.hp,on:h.on,phase:h.phase})),page:$('editionMenu').hidden?'':menuPage,title:menuPage==='clear'?$('clearTitle').textContent:menuPage==='result'?$('matchTitle').textContent:'HOST PAUSED',copy:menuPage==='clear'?$('clearCopy').textContent:menuPage==='result'?$('matchCopy').textContent:''};}
-    function applyNetSnapshot(s){if(!Array.isArray(s.p)||s.p.length!==2)return;while(enemies.length<(s.e?.length||0)){const e=createBean(false,enemies.length);enemies.push(e);resetEnemy(e,0,0);}if(mission&&s.mission){const m=s.mission;mission.zone=m.zone;mission.cleared=[...m.cleared];mission.checkpoint=m.checkpoint;mission.beacon.ready=m.checkpointReady;mission.message=m.message;mission.messageTimer=m.messageTimer;mission.remoteTarget=m.target;mission.console.active=m.consoleActive;mission.console.root.visible=m.consoleActive;mission.wave=m.wave.map(i=>enemies[i]).filter(Boolean);mission.escort=vehicles[m.escort]||null;for(let i=0;i<2;i++)setMissionGate(i,m.gates[i].open,m.gates[i].sealed);Object.assign(boss,{phase:m.boss.phase,active:m.boss.active});boss.entity.hp=m.boss.hp;Object.assign(boss.controller,{phase:m.boss.patternPhase,pattern:m.boss.pattern,timer:m.boss.timer,shiftRemaining:m.boss.shiftRemaining,tier:m.boss.tier});boss.controller.root.visible=false;}score=s.score||0;if(Array.isArray(s.scores))pvpScore.splice(0,2,...s.scores);gameOver=!!s.gameOver;paused=!!s.paused;for(let i=0;i<2;i++){const p=i?player2:player1,q=s.p[i];p.hp=q.hp;p.weapon=q.w;p.magazines=q.m;p.reload=q.r;p.yaw=q.yaw;p.beanEnergy=q.be;p.vehicle=q.v<0?null:vehicles[q.v];p.root.visible=!p.vehicle;p.root.position.set(...q.t);p.root.rotation.y=q.yaw;if(p.vehicle){p.vehicle.root.visible=true;p.vehicle.root.position.set(...q.vt);p.vehicle.yaw=q.yaw;}}for(let i=0;i<enemies.length;i++){const q=s.e[i];if(q){Object.assign(enemies[i],{dead:q.d,hp:q.hp,encounterZone:q.zone,boss:q.boss});enemies[i].root.visible=!q.d;enemies[i].root.position.set(...q.t);}}for(let i=0;i<vehicles.length;i++){const q=s.vs[i];if(q){Object.assign(vehicles[i],{destroyed:q.d,hp:q.hp,speed:q.speed,yaw:q.yaw,driver:q.driver});vehicles[i].root.position.set(...q.t);vehicles[i].root.rotation.y=q.yaw;vehicles[i].root.visible=!q.d&&vehicles[i].map===currentMap;}}if(Array.isArray(s.b))for(let i=0;i<bullets.length;i++){const q=s.b[i],b=bullets[i];if(!q){b.active=false;b.mesh.visible=false;continue;}Object.assign(b,{active:true,x:q.x,z:q.z,dx:q.dx,dz:q.dz,life:q.life,enemy:q.enemy,ownerId:q.owner,ownerActor:q.owner==='p1'?player1:q.owner==='p2'?player2:null,weapon:q.weapon,rocket:q.rocket});b.mesh.visible=true;b.mesh.position.set(q.x,q.rocket?1.25:.9,q.z);b.mesh.rotation.y=Math.atan2(q.dx,q.dz);b.material.color.setHex(q.enemy?0xff7051:WEAPONS[q.weapon]?.color||0xeaffb5);b.rocketVisual.visible=!!q.rocket;b.bodyMesh.visible=!q.rocket;}if(Array.isArray(s.h))s.h.forEach((q,i)=>{const h=hazards[i];if(!h)return;h.active=q.a;h.hp=q.hp;h.on=q.on;h.phase=q.phase;h.root.visible=q.a;if(h.beam)h.beam.visible=!!q.on;if(h.glow)h.glow.visible=!!q.on;if(h.spikes)h.spikes.visible=!!q.on;});if(s.page){if(menuPage!=='remote')showPage('remote');$('remoteTitle').textContent=s.title||'HOST PAUSED';$('remoteCopy').textContent=s.copy||'Host controls the match.';}else if(!paused){$('pauseMenu').classList.remove('active');$('editionMenu').hidden=true;}else{$('pauseChip').classList.add('active');$('pauseMenu').classList.add('active');}}
+    function makeNetSnapshot(){return {type:'snapshot',match:net.match,seq:++net.seq,mission:mission?{zone:mission.zone,cleared:mission.cleared,checkpoint:mission.checkpoint,checkpointReady:mission.beacon.ready,gates:mission.gates.map(g=>({open:g.open,sealed:g.sealed})),message:mission.message,messageTimer:mission.messageTimer,consoleActive:mission.console.active,wave:mission.wave.map(e=>enemies.indexOf(e)),escort:vehicles.indexOf(mission.escort),target:missionTarget()?.toArray(),boss:{phase:boss.phase,active:boss.active,hp:boss.entity.hp,pattern:boss.controller.pattern,patternPhase:boss.controller.phase,timer:boss.controller.timer,shiftRemaining:boss.controller.shiftRemaining,tier:boss.controller.tier}}:null,score,scores:[...pvpScore],gameOver,paused,p:[player1,player2].map(p=>({hp:p.hp,w:p.weapon,m:p.magazines,r:p.reload,yaw:p.yaw,be:p.beanEnergy,t:[p.root.position.x,p.root.position.y,p.root.position.z],v:p.vehicle?vehicles.indexOf(p.vehicle):-1,vt:p.vehicle?[p.vehicle.root.position.x,p.vehicle.root.position.y,p.vehicle.root.position.z]:[]})),e:enemies.map(e=>({d:e.dead,hp:e.hp,zone:e.encounterZone,boss:!!e.boss,archetype:e.archetype,v:e.inVehicle&&e.vehicle?vehicles.indexOf(e.vehicle):-1,t:[e.root.position.x,e.root.position.y,e.root.position.z]})),vs:vehicles.map(v=>({d:v.destroyed,hp:v.hp,speed:v.speed,yaw:v.yaw,driver:v.driver,t:[v.root.position.x,v.root.position.y,v.root.position.z]})),b:bullets.map(b=>b.active?{a:1,x:b.x,z:b.z,dx:b.dx,dz:b.dz,life:b.life,enemy:b.enemy,owner:b.ownerId||null,weapon:b.weapon,rocket:b.rocket}:null),h:hazards.map(h=>({a:h.active,hp:h.hp,on:h.on,phase:h.phase})),page:$('editionMenu').hidden?'':menuPage,title:menuPage==='clear'?$('clearTitle').textContent:menuPage==='result'?$('matchTitle').textContent:'HOST PAUSED',copy:menuPage==='clear'?$('clearCopy').textContent:menuPage==='result'?$('matchCopy').textContent:''};}
+    function applyNetSnapshot(s){if(!Array.isArray(s.p)||s.p.length!==2)return;while(enemies.length<(s.e?.length||0)){const e=createBean(false,enemies.length);enemies.push(e);resetEnemy(e,0,0);}if(mission&&s.mission){const m=s.mission;mission.zone=m.zone;mission.cleared=[...m.cleared];mission.checkpoint=m.checkpoint;mission.beacon.ready=m.checkpointReady;mission.message=m.message;mission.messageTimer=m.messageTimer;mission.remoteTarget=m.target;mission.console.active=m.consoleActive;mission.console.root.visible=m.consoleActive;mission.wave=m.wave.map(i=>enemies[i]).filter(Boolean);mission.escort=vehicles[m.escort]||null;for(let i=0;i<2;i++)setMissionGate(i,m.gates[i].open,m.gates[i].sealed);Object.assign(boss,{phase:m.boss.phase,active:m.boss.active});boss.entity.hp=m.boss.hp;Object.assign(boss.controller,{phase:m.boss.patternPhase,pattern:m.boss.pattern,timer:m.boss.timer,shiftRemaining:m.boss.shiftRemaining,tier:m.boss.tier});boss.controller.root.visible=false;}score=s.score||0;if(Array.isArray(s.scores))pvpScore.splice(0,2,...s.scores);gameOver=!!s.gameOver;paused=!!s.paused;for(let i=0;i<2;i++){const p=i?player2:player1,q=s.p[i];p.hp=q.hp;p.weapon=q.w;p.magazines=q.m;p.reload=q.r;p.yaw=q.yaw;p.beanEnergy=q.be;p.vehicle=q.v<0?null:vehicles[q.v];p.root.visible=!p.vehicle;p.root.position.set(...q.t);p.root.rotation.y=q.yaw;if(p.vehicle){p.vehicle.root.visible=true;p.vehicle.root.position.set(...q.vt);p.vehicle.yaw=q.yaw;}}for(let i=0;i<enemies.length;i++){const q=s.e[i];if(q){Object.assign(enemies[i],{dead:q.d,hp:q.hp,encounterZone:q.zone,boss:q.boss});const vehicle=Number.isInteger(q.v)&&q.v>=0?vehicles[q.v]:null;enemies[i].inVehicle=!!vehicle;enemies[i].vehicle=vehicle;if(vehicle)vehicle.pilot=enemies[i];enemies[i].root.visible=!q.d&&!vehicle;enemies[i].root.position.set(...q.t);}}for(let i=0;i<vehicles.length;i++){const q=s.vs[i];if(q){Object.assign(vehicles[i],{destroyed:q.d,hp:q.hp,speed:q.speed,yaw:q.yaw,driver:q.driver});vehicles[i].root.position.set(...q.t);vehicles[i].root.rotation.y=q.yaw;vehicles[i].root.visible=!q.d&&vehicles[i].map===currentMap;}}if(Array.isArray(s.b))for(let i=0;i<bullets.length;i++){const q=s.b[i],b=bullets[i];if(!q){b.active=false;b.mesh.visible=false;continue;}Object.assign(b,{active:true,x:q.x,z:q.z,dx:q.dx,dz:q.dz,life:q.life,enemy:q.enemy,ownerId:q.owner,ownerActor:q.owner==='p1'?player1:q.owner==='p2'?player2:null,weapon:q.weapon,rocket:q.rocket});b.mesh.visible=true;b.mesh.position.set(q.x,q.rocket?1.25:.9,q.z);b.mesh.rotation.y=Math.atan2(q.dx,q.dz);b.material.color.setHex(q.enemy?0xff7051:WEAPONS[q.weapon]?.color||0xeaffb5);b.rocketVisual.visible=!!q.rocket;b.bodyMesh.visible=!q.rocket;}if(Array.isArray(s.h))s.h.forEach((q,i)=>{const h=hazards[i];if(!h)return;h.active=q.a;h.hp=q.hp;h.on=q.on;h.phase=q.phase;h.root.visible=q.a;if(h.beam)h.beam.visible=!!q.on;if(h.glow)h.glow.visible=!!q.on;if(h.spikes)h.spikes.visible=!!q.on;});if(s.page){if(menuPage!=='remote')showPage('remote');$('remoteTitle').textContent=s.title||'HOST PAUSED';$('remoteCopy').textContent=s.copy||'Host controls the match.';}else if(!paused){$('pauseMenu').classList.remove('active');$('editionMenu').hidden=true;}else{$('pauseChip').classList.add('active');$('pauseMenu').classList.add('active');}}
     function announceNetMatch(){if(!net.connected||net.role!=='host')return;net.match++;net.seq=0;net.received=-1;net.playing=true;for(const id of ['mapButton','difficultyButton'])$(id).disabled=true;sendNet({type:'match',match:net.match,mode:mode==='pvp'?'pvp':'coop',stage:stageNumber,arena});updateLobby();}
      function networkTick(){if(!net.connected)return;if(net.role==='host'&&net.playing){if(performance.now()-net.lastInput>1000)resetActorInput(player2);sendNet(makeNetSnapshot());}else if(net.role==='guest'&&net.playing){pollGamepads();if(pointerKnown)player2.aim.copy(aimPoint);sendNet({type:'input',match:net.match,seq:++net.seq,keys:[...player2.controls,...(player2.padKeys||[]),...(player2.touchUp?['Space']:[]),...(player2.touchDown?['KeyC']:[])],axis:player2.touchAxis||[0,0],aim:[player2.aim.x,player2.aim.z],fire:player2.shooting||player2.gamepadFire||player2.touchFire,actions:net.actions.splice(0,8)});}}
     setInterval(networkTick,33);
@@ -812,7 +823,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     const stageRecord=number=>progress.records[number]??(progress.records[number]=emptyStageRecord());
     const formatClearTime=ms=>`${Math.floor(ms/60000)}:${(ms/1000%60).toFixed(1).padStart(4,'0')}`;
     const starGlyphs=goals=>goals.map(earned=>earned?'★':'☆').join('');
-    STAGES.forEach((stage,i)=>Object.assign(stage,{parTimeMs:(90+i*12)*1000,styleTarget:1800+i*300,zones:[{name:'BREACH / PERIMETER',gateZ:6,guardCount:5},{name:'GAUNTLET / AMBUSH',gateZ:-8,guardCount:3+(i>1?1:0),escort:i===1?'car':i===4?'boat':null},{name:'BOSS SHOWDOWN'}]}));
+    STAGES.forEach((stage,i)=>Object.assign(stage,{parTimeMs:(90+i*12)*1000,styleTarget:1800+i*300,zones:[{name:'BREACH / PERIMETER',gateZ:6,guardCount:5,completion:'enemies-or-console',instruction:'OBJECTIVE: ELIMINATE ALL GUARDS OR USE THE SECURITY CONSOLE TO UNLOCK THE GATE.'},{name:'GAUNTLET / AMBUSH',gateZ:-8,guardCount:3+(i>1?1:0),escort:i===1?'car':i===4?'boat':null,completion:'enemies',instruction:'OBJECTIVE: ELIMINATE ALL GUARDS'+([1,4].includes(i)?' AND THE ESCORT CREW':'')+' TO UNLOCK THE GATE.'},{name:'BOSS SHOWDOWN',completion:'boss',instruction:'OBJECTIVE: DEFEAT '+stage.boss.toUpperCase()+' TO COMPLETE THE STAGE.'}]}));
     const SHOP=[
       {key:'armor',name:'Bean Armor',detail:'+25 max HP per tier',base:30},
       {key:'core',name:'Bullet-Time Core',detail:'+20% capacity and recharge per tier',base:35},
@@ -868,7 +879,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       root.traverse(o=>{if(o.geometry&&!sharedGeometry.has(o.geometry)&&!disposedGeometry.has(o.geometry)){disposedGeometry.add(o.geometry);o.geometry.dispose();}for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m&&!sharedMaterials.has(m)&&!disposedMaterials.has(m)){disposedMaterials.add(m);m.map?.dispose();m.dispose();}});
     }
     function clearStage(){
-      $('encounterBanner').hidden=true;
+      $('encounterBanner').hidden=$('objectiveBriefing').hidden=$('objectivePrompt').hidden=true;
       if(mission){releaseStageObject(mission.root);mission=null;}
       if(boss?.controller){releaseStageObject(boss.controller.shiftRing);releaseStageObject(boss.controller.root);}
       for(const h of hazards)releaseStageObject(h.root);hazards.length=0;
@@ -905,7 +916,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       if(type==='turret'){h.visual=enlargeVisuals(root,null,[h.head]);enlargeVisuals(h.head,new THREE.Vector3(0,.1,1.3),[h.scanner]);}else if(type==='barrel'||type==='mine')h.visual=enlargeVisuals(root);
       hazards.push(h);return h;
     }
-    function damageHazard(h,damage){if(h.type==='console'){if(!h.active)return;h.hp-=damage;if(h.hp<=0){h.active=false;h.screen.material.color.setHex(0x42efaa);sound.gate();updateMission(0);}return;}if(!h.active||damage<=0||h.type==='laser'||h.type==='spike')return;h.hp-=damage;burst(h.x,1,h.z,0xffb46b,4,2);if(h.hp>0){sound.impact();return;}h.active=false;h.root.visible=false;
+    function damageHazard(h,damage){if(h.type==='console'){if(!h.active)return;h.hp-=damage;if(h.hp<=0){h.active=false;h.screen.material.color.setHex(0x42efaa);updateMission(0);}return;}if(!h.active||damage<=0||h.type==='laser'||h.type==='spike')return;h.hp-=damage;burst(h.x,1,h.z,0xffb46b,4,2);if(h.hp>0){sound.impact();return;}h.active=false;h.root.visible=false;
       if(h.type==='barrel'||h.type==='mine')hazardBlast(h.x,h.z,h.type==='mine'?6:5,145);else{showExplosion(h.x,h.z);sound.explosion();awardBeans(8,h.root.position);}
     }
     function hazardBlast(x,z,radius=5,damage=145){
@@ -983,7 +994,124 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     // Mission state is authoritative on the host; rendering and input remain shared.
     function encounterActive(entity){return !mission||!entity.encounterZone||entity.encounterZone<=mission.zone;}
     function missionCollisionBoxes(){return mission?[...obstacles,...mission.blockers]:obstacles;}
-    function missionMessage(text,duration=2.8){if(!mission)return;mission.message=text;mission.messageTimer=duration;$('encounterBanner').textContent=text;$('encounterBanner').hidden=false;}
+    // One authoritative target list drives the counter, guidance and completion rules.
+    function livingMissionEnemies(){
+      if(!mission)return [];
+      const pilot=boss?.vehicle?boss.entity.pilot:null;
+      return enemies.filter(e=>!e.dead&&e.hp>0&&!e.boss&&e!==pilot&&e.encounterZone===mission.zone);
+    }
+    function missionEnemyPosition(e){return e.inVehicle&&e.vehicle&&!e.vehicle.destroyed?e.vehicle.root.position:e.root.position;}
+    function missionGuidance(actor=touchActor()){
+      if(!mission)return null;
+      if(actor.hp<=0)actor=activePlayers().find(p=>p.hp>0)||actor;
+      const zone=mission.zone,config=STAGES[stageNumber-1].zones[zone-1],p=actor.vehicle?actor.vehicle.root.position:actor.root.position,living=livingMissionEnemies(),sorted=[...living].sort((a,b)=>missionEnemyPosition(a).distanceToSquared(p)-missionEnemyPosition(b).distanceToSquared(p));
+      let target=null,kind='enemy',action='',instruction=config.instruction;
+      if(zone===3){action=`DEFEAT BOSS (PHASE ${boss?.phase||1})`;target=sorted.length?missionEnemyPosition(sorted[0]):boss?.entity.root.position;kind=sorted.length?'enemy':'boss';}
+      else if(mission.cleared[zone-1]){action='ENTER OPEN GATE';kind='gate';target=mission.gates[zone-1].root.position;instruction='OBJECTIVE: FOLLOW THE GREEN BEACON AND ENTER THE OPEN GATE.';}
+      else if(sorted.length&&config.completion!=='console'){
+        const escort=sorted.every(e=>e.inVehicle&&e.vehicle&&!e.vehicle.destroyed);action=`DEFEAT ${escort?'ESCORT':'GUARDS'} (${living.length} LEFT)`;target=missionEnemyPosition(sorted[0]);
+      }else if(zone===1&&mission.console.active){action='HACK CONSOLE AT BEACON';kind='console';target=mission.console.root.position;}
+      else{action='ENTER OPEN GATE';kind='gate';target=mission.gates[zone-1].root.position;}
+      return {actor,zone,living,kind,target,action,instruction,distance:target?Math.ceil(Math.hypot(target.x-p.x,target.z-p.z)):0};
+    }
+    function showObjectiveBriefing(){
+      if(!mission||stageCleared)return;
+      const guide=missionGuidance();mission.briefingRemaining=2.2;mission.messageTimer=0;$('encounterBanner').hidden=true;
+      $('objectiveBriefing').textContent=guide.instruction;$('objectiveBriefing').hidden=!$('editionMenu').hidden||paused;
+    }
+    function createTargetBeacon(color){
+      const root=new THREE.Group();mission.root.add(root);root.visible=false;
+      const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+      const beam=new THREE.Mesh(new THREE.CylinderGeometry(.16,.62,9,12,1,true),material);beam.position.y=4.5;beam.renderOrder=18;root.add(beam);
+      const core=new THREE.Mesh(new THREE.CylinderGeometry(.055,.12,9,8,1,true),material.clone());core.position.y=4.5;core.material.opacity=.36;core.renderOrder=19;root.add(core);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(.65,.9,40),material.clone());ring.rotation.x=-Math.PI/2;ring.position.y=.09;ring.material.opacity=.8;ring.renderOrder=21;root.add(ring);
+      return {root,beam,core,ring};
+    }
+    function placeTargetBeacon(beacon,position,visible){
+      beacon.root.visible=!!visible;if(!visible)return;
+      const ground=footHeightAt(position.x,position.z),pulse=1+.12*Math.sin(elapsed*4),height=Math.max(1,(position.y-ground+8)/9);
+      beacon.root.position.set(position.x,ground,position.z);beacon.ring.scale.setScalar(pulse);beacon.ring.material.opacity=.65+.2*Math.sin(elapsed*4);
+      for(const part of [beacon.beam,beacon.core]){part.scale.y=height;part.position.y=4.5*height;}beacon.beam.material.opacity=.14+.045*Math.sin(elapsed*3);
+    }
+    function completeMissionZone(){
+      if(!mission||mission.zone>=3)return false;
+      const index=mission.zone-1,config=STAGES[stageNumber-1].zones[index],empty=livingMissionEnemies().length===0,consoleDone=index===0&&!mission.console.active;
+      const done=config.completion==='console'?consoleDone:config.completion==='enemies-or-console'?empty||consoleDone:empty;
+      if(!done&&!mission.cleared[index])return false;
+      const gate=mission.gates[index],fresh=!mission.cleared[index]||!gate.open;
+      if(!fresh)return false;
+      mission.cleared[index]=true;setMissionGate(index,true);
+      if(index===0){mission.console.active=false;mission.console.screen.material.color.setHex(0x42efaa);}
+      if(index===1){mission.beacon.ready=true;mission.beacon.material.color.setHex(0x53ffd4);}
+      mission.gatePulse={index,remaining:.85};missionMessage('ZONE CLEARED — GATE UNLOCKED!');sound.gate();return true;
+    }
+    function missionPointWalkable(x,z,unit=null,zone=mission?.zone){
+      const vehicle=unit?.inVehicle?unit.vehicle:null,r=vehicle?vehicleRadius(vehicle):ENEMY_RADIUS;
+      if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>WORLD-r||Math.abs(z)>WORLD-r)return false;
+      const upper=zone===1?WORLD:zone===2?6:-8,lower=zone===1?6:zone===2?-8:-WORLD;
+      if(z<lower+r+.1||z>upper-r-.1)return false;
+      if(vehicle)return !vehicleBlocked(vehicle,x,z);
+      if(!circleFree(x,z,r))return false;
+      if(currentMap==='ocean'){
+        const platform=stagePlatforms.some(p=>Math.abs(x-p.x)<p.w/2-r&&Math.abs(z-p.z)<p.d/2-r);
+        if(!platform&&!oceanIslandAt(x,z,-r))return false;
+        if(oceanRoot.userData.landObstacles.some(o=>(x-clamp(x,o.minX,o.maxX))**2+(z-clamp(z,o.minZ,o.maxZ))**2<r*r))return false;
+      }
+      return true;
+    }
+    function nearestMissionNavPoint(unit){
+      const position=missionEnemyPosition(unit),mask=new Uint8Array(GRID*GRID),anchor=activePlayers().find(p=>p.hp>0&&!p.vehicle)?.root.position||new THREE.Vector3(0,0,mission.zone===1?24:mission.zone===2?3:-11);
+      let start=-1,startDistance=Infinity;
+      for(let i=0;i<mask.length;i++){
+        const x=i%GRID-29.5,z=Math.floor(i/GRID)-29.5;
+        if(!nav[i]||!missionPointWalkable(x,z,unit))continue;
+        mask[i]=1;const distance=(x-anchor.x)**2+(z-anchor.z)**2;if(distance<startDistance){startDistance=distance;start=i;}
+      }
+      if(start<0)return null;
+      const reachable=new Uint8Array(mask.length),queue=[start];reachable[start]=1;
+      for(let head=0;head<queue.length;head++){
+        const cell=queue[head],x=cell%GRID,z=Math.floor(cell/GRID);
+        for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,zz=z+dz,n=zz*GRID+xx;if(xx<0||xx>=GRID||zz<0||zz>=GRID||!mask[n]||reachable[n])continue;reachable[n]=1;queue.push(n);}
+      }
+      let best=null,bestDistance=Infinity;const px=Number.isFinite(position.x)?position.x:anchor.x,pz=Number.isFinite(position.z)?position.z:anchor.z,r=unit.inVehicle?vehicleRadius(unit.vehicle):ENEMY_RADIUS;
+      for(const i of queue){
+        const x=i%GRID-29.5,z=Math.floor(i/GRID)-29.5,distance=(x-px)**2+(z-pz)**2;
+        if(distance>=bestDistance)continue;
+        if(vehicles.some(v=>v!==unit.vehicle&&v.map===currentMap&&!v.destroyed&&Math.hypot(x-v.root.position.x,z-v.root.position.z)<r+vehicleRadius(v)+.3))continue;
+        if(enemies.some(e=>e!==unit&&!e.dead&&!e.inVehicle&&Math.hypot(x-e.root.position.x,z-e.root.position.z)<r+ENEMY_RADIUS+.2))continue;
+        if(activePlayers().some(p=>p.hp>0&&Math.hypot(x-p.root.position.x,z-p.root.position.z)<r+PLAYER_RADIUS+.5))continue;
+        bestDistance=distance;best=new THREE.Vector3(x,unit.inVehicle?unit.vehicle.root.position.y:footHeightAt(x,z),z);
+      }
+      return best;
+    }
+    function updateMissionWatchdog(dt){
+      if(!mission||networkGuest()||paused||gameOver||stageCleared||!started||dt<=0)return;
+      for(const [enemy,recovery]of mission.relocations){
+        if(enemy.dead||enemy.hp<=0){mission.relocations.delete(enemy);continue;}
+        recovery.time=Math.min(.45,recovery.time+dt);const t=recovery.time/.45,smooth=t*t*(3-2*t),position=recovery.unit.root.position;
+        position.lerpVectors(recovery.from,recovery.to,smooth);if(enemy.inVehicle)enemy.root.position.set(position.x,0,position.z);
+        if(t===1){mission.relocations.delete(enemy);mission.stuckTimers.delete(enemy);enemy.navTimer=0;enemy.path=[];enemy.knockX=enemy.knockZ=0;}
+      }
+      mission.watchdogAccumulator+=dt;
+      while(mission.watchdogAccumulator>=1-1e-9){
+        mission.watchdogAccumulator=Math.max(0,mission.watchdogAccumulator-1);mission.watchdogChecks++;
+        for(const e of enemies)if(e.encounterZone===mission.zone&&!e.boss&&!e.dead&&e.hp<=0){e.dead=true;e.root.visible=e.laser.visible=e.hpGroup.visible=false;}
+        const living=livingMissionEnemies(),set=new Set(living);for(const enemy of mission.stuckTimers.keys())if(!set.has(enemy))mission.stuckTimers.delete(enemy);
+        for(const enemy of living){
+          if(mission.relocations.has(enemy))continue;
+          if(enemy.inVehicle&&(!enemy.vehicle||enemy.vehicle.destroyed||enemy.vehicle.driver!=='enemy')){enemy.inVehicle=false;enemy.vehicle=null;enemy.root.visible=true;}
+          const position=missionEnemyPosition(enemy),invalid=!missionPointWalkable(position.x,position.z,enemy)||(!enemy.inVehicle&&!enemy.root.visible);
+          if(!invalid){mission.stuckTimers.delete(enemy);continue;}
+          const stuck=(mission.stuckTimers.get(enemy)||0)+1;mission.stuckTimers.set(enemy,stuck);if(stuck<=3)continue;
+          const target=nearestMissionNavPoint(enemy);if(!target)continue;
+          const unit=enemy.inVehicle?enemy.vehicle:enemy,from=unit.root.position.clone();for(const axis of ['x','y','z'])if(!Number.isFinite(from[axis]))from[axis]=target[axis];
+          enemy.root.visible=!enemy.inVehicle;enemy.windup=0;enemy.laser.visible=false;enemy.knockX=enemy.knockZ=0;unit.speed=0;
+          mission.relocations.set(enemy,{unit,from,to:target,time:0});mission.recoveries++;
+        }
+        completeMissionZone();
+      }
+    }
+    function missionMessage(text,duration=2.8){if(!mission)return;mission.briefingRemaining=0;$('objectiveBriefing').hidden=true;mission.message=text;mission.messageTimer=duration;$('encounterBanner').textContent=text;$('encounterBanner').hidden=false;}
     function createMissionGate(z,index){
       const root=new THREE.Group();mission.root.add(root);root.position.z=z;
       const light=new THREE.MeshBasicMaterial({color:0xff345b,transparent:true,opacity:.68});
@@ -998,7 +1126,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     }
     function createMission(resume=null){
       const root=new THREE.Group();scene.add(root);
-      mission={root,zone:resume?2:1,cleared:resume?[true,true,false]:[false,false,false],gates:[],blockers:[],wave:[],escort:null,checkpoint:!!resume,checkpointSnapshot:resume?.checkpointSnapshot??null,introRemaining:resume?0:1.8,message:'',messageTimer:0,victoryTime:0,run:resume?{...resume.run}:{elapsedMs:0,deaths:0,kills:0,shots:0,hits:0,styleKills:0}};
+      mission={root,zone:resume?2:1,cleared:resume?[true,true,false]:[false,false,false],gates:[],blockers:[],wave:[],escort:null,checkpoint:!!resume,checkpointSnapshot:resume?.checkpointSnapshot??null,introRemaining:resume?0:1.8,message:'',messageTimer:0,victoryTime:0,briefingRemaining:0,guidanceZone:0,watchdogAccumulator:0,watchdogChecks:0,stuckTimers:new Map(),relocations:new Map(),recoveries:0,gatePulse:null,run:resume?{...resume.run}:{elapsedMs:0,deaths:0,kills:0,shots:0,hits:0,styleKills:0}};
       const config=STAGES[stageNumber-1];
       if(currentMap==='ocean'){
         box(root,materials.crateTop,0,.24,0,4.6,.35,58);stagePlatforms.push({x:0,z:0,w:4.6,d:58,h:.47});
@@ -1007,7 +1135,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       config.zones.slice(0,2).forEach((zone,i)=>createMissionGate(zone.gateZ,i));setMissionGate(0,!!resume);setMissionGate(1,!!resume);
       const consoleRoot=new THREE.Group();root.add(consoleRoot);consoleRoot.position.set(0,footHeightAt(0,11),11);
       box(consoleRoot,materials.black,0,.7,0,1.25,1.4,.8);const screen=box(consoleRoot,new THREE.MeshBasicMaterial({color:0xff526b}),0,1.2,.43,.9,.45,.06);
-      sign(consoleRoot,'SECURITY / E · RIDE',0,2,0,5,.5,'#ffc49f');
+      sign(consoleRoot,'SECURITY / E · USE',0,2,0,5,.5,'#ffc49f');
       mission.console={root:consoleRoot,x:0,z:11,hp:60,maxHp:60,type:'console',active:!resume,screen};hazards.push(mission.console);
       const beacon=new THREE.Group();beacon.position.set(0,footHeightAt(0,-5),-5);root.add(beacon);
       const beaconMat=new THREE.MeshBasicMaterial({color:resume?0x53ffd4:0x6d8d9e,transparent:true,opacity:.8});
@@ -1016,33 +1144,35 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       sign(beacon,'CHECKPOINT',0,2.4,0,5,.65,'#a6ffe1');mission.beacon={root:beacon,core,ring:beaconRing,material:beaconMat,x:0,z:-5,ready:!!resume};
       const arrowGeometry=new THREE.BufferGeometry();arrowGeometry.setAttribute('position',new THREE.Float32BufferAttribute([-.55,0,-.45,0,0,.75,0,0,-.08,0,0,-.08,0,0,.75,.55,0,-.45],3));arrowGeometry.computeVertexNormals();
       mission.arrow=new THREE.Mesh(arrowGeometry,new THREE.MeshBasicMaterial({color:0xa3ffd2,side:THREE.DoubleSide,transparent:true,opacity:.9,depthTest:false}));mission.arrow.renderOrder=20;root.add(mission.arrow);
-      for(const e of enemies){if(e.boss){e.encounterZone=3;continue;}e.encounterZone=1;mission.wave.push(e);if(resume){e.dead=true;e.hp=0;e.root.visible=false;e.laser.visible=false;continue;}if(e.inVehicle)continue;const i=e.index;let x=(i%3-1)*7,z=14+Math.floor(i/3)*5;if(currentMap==='ocean'){x=-18+(i%3-1)*2;z=16+Math.floor(i/3)*3;}if(e.sniper){x=i%2?4:-4;z=17;}resetEnemy(e,x,z);if(stageNumber===3)e.hp=e.maxHp=220;e.cooldown=2;}
+      mission.beacons={console:createTargetBeacon(0x63eaff),gates:[createTargetBeacon(0x42efaa),createTargetBeacon(0x42efaa)],enemies:[createTargetBeacon(0xffdf72),createTargetBeacon(0xffdf72)]};
+      if(!resume)while(enemies.filter(e=>!e.boss&&(!boss?.vehicle||e!==boss.entity.pilot)).length<config.zones[0].guardCount)enemies.push(createBean(false,enemies.length));
+      for(const e of enemies){if(e.boss||boss?.vehicle&&e===boss.entity.pilot){e.encounterZone=3;continue;}e.encounterZone=1;mission.wave.push(e);if(resume){e.dead=true;e.hp=0;e.root.visible=false;e.laser.visible=false;continue;}if(e.inVehicle)continue;const i=e.index;let x=(i%3-1)*7,z=14+Math.floor(i/3)*5;if(currentMap==='ocean'){x=-18+(i%3-1)*2;z=16+Math.floor(i/3)*3;}if(e.sniper){x=i%2?4:-4;z=17;}resetEnemy(e,x,z);if(stageNumber===3)e.hp=e.maxHp=220;e.cooldown=2;}
       const squad=mission.wave;
       if(stageNumber===4)for(let i=0;i<2;i++){const e=squad[i],x=i?8:-8;box(root,materials.frame,x,.7,17,4,1.4,4);stagePlatforms.push({x,z:17,w:4,d:4,h:1.4});e.root.position.set(x,1.4,17);}
       if(boss){boss.entity.encounterZone=3;boss.active=false;boss.controller.root.visible=false;const q=boss.entity.root.position;q.set(0,boss.entity.type==='heli'?8:footHeightAt(0,-20),-20);if(boss.vehicle&&boss.entity.pilot)boss.entity.pilot.encounterZone=3;}
       if(resume){mission.wave=[];mission.console.root.visible=false;for(const h of hazards)if(h!==mission.console){h.active=false;h.root.visible=false;}}
       const spawn=currentMap==='ocean'&&!resume?[-18,21]:[0,resume?-4:24];player1.root.position.set(spawn[0],footHeightAt(...spawn),spawn[1]);player1.aim.set(spawn[0],0,spawn[1]-8);placeSecondPlayer();
-      if(!resume){cameraFocus.set(0,0,6);camera.position.copy(cameraFocus).add(cameraOffset);missionMessage('ZONE 1 / BREACH — CLEAR GUARDS OR DISABLE SECURITY',3.6);}
+      if(!resume){cameraFocus.set(0,0,6);camera.position.copy(cameraFocus).add(cameraOffset);for(const e of livingMissionEnemies()){const p=missionEnemyPosition(e);if(!missionPointWalkable(p.x,p.z,e)){const target=nearestMissionNavPoint(e);if(target){(e.inVehicle?e.vehicle:e).root.position.copy(target);if(e.inVehicle)e.root.position.set(target.x,0,target.z);}}}}
       else missionMessage('CHECKPOINT RESTORED — ENTER THE BOSS GATE');
       updateMissionVisuals(0);
     }
     function activateMissionSwitch(actor){
-      if(!mission||mission.zone!==1||!mission.console.active||networkGuest())return false;const p=actor.vehicle?actor.vehicle.root.position:actor.root.position;if(Math.hypot(p.x,p.z-11)>2.8)return false;
-      mission.console.active=false;mission.console.hp=0;mission.console.screen.material.color.setHex(0x42efaa);sound.gate();updateMission(0);return true;
+      if(!mission||mission.zone!==1||mission.cleared[0]||!mission.console.active||networkGuest())return false;const p=actor.vehicle?actor.vehicle.root.position:actor.root.position;if(Math.hypot(p.x-mission.console.root.position.x,p.z-mission.console.root.position.z)>2.8)return false;
+      mission.console.active=false;mission.console.hp=0;mission.console.screen.material.color.setHex(0x42efaa);updateMission(0);return true;
     }
-    function nearMissionSwitch(actor){const p=actor.vehicle?actor.vehicle.root.position:actor.root.position;return !!mission&&mission.zone===1&&mission.console.active&&Math.hypot(p.x,p.z-11)<2.8;}
+    function nearMissionSwitch(actor){const p=actor.vehicle?actor.vehicle.root.position:actor.root.position;return !!mission&&mission.zone===1&&!mission.cleared[0]&&mission.console.active&&Math.hypot(p.x-mission.console.root.position.x,p.z-mission.console.root.position.z)<2.8;}
     function spawnGauntlet(){
       const config=STAGES[stageNumber-1].zones[1];mission.wave=[];
       for(let i=0;i<config.guardCount;i++){const e=createBean(false,enemies.length);enemies.push(e);const x=currentMap==='ocean'?(i%3-1)*1.25:(i%3-1)*8,z=1-Math.floor(i/3)*4;resetEnemy(e,x,z);e.encounterZone=2;e.hp=e.maxHp=100+stageNumber*15;e.cooldown=1.8;mission.wave.push(e);}
       if(config.escort){const v=vehicles.find(v=>v.map===currentMap&&v.type===config.escort&&!v.boss&&!v.driver&&!v.destroyed);if(v){v.root.position.set(currentMap==='ocean'?8:13,0,-1);v.encounterZone=2;v.hp=v.maxHp;assignEnemyPilot(v,mission.wave.at(-1));mission.escort=v;}}
       const trap=STAGES[stageNumber-1].traps.find(t=>['laser','spike','mine'].includes(t))||'barrel';spawnHazard(trap,currentMap==='ocean'?0:7,-3,.4);spawnHazard('barrel',currentMap==='ocean'?5:-7,0);
-      missionMessage('ZONE 2 / GAUNTLET — REINFORCEMENTS INBOUND!',3.2);sound.alert();
+      mission.messageTimer=0;sound.alert();
     }
     function enterBossZone(){
       if(!mission||mission.zone!==2||!mission.cleared[1]||!mission.checkpoint)return false;
       mission.zone=3;setMissionGate(1,false,true);boss.active=true;boss.controller.root.visible=true;
       for(const actor of activePlayers()){const p=actor.vehicle?actor.vehicle.root.position:actor.root.position;if(p.z>-9.5){p.set(0,footHeightAt(0,-11),-11);if(actor.vehicle)actor.root.position.copy(p);}actor.bossIntro=1;actor.invulnerable=Math.max(actor.invulnerable,1.8);}
-      missionMessage('ZONE 3 / BOSS SHOWDOWN — ARENA SEALED',2.5);return true;
+      mission.messageTimer=0;return true;
     }
     function updateMission(dt){
       if(!mission||stageCleared||networkGuest())return;
@@ -1050,34 +1180,29 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
       if(activePlayers().some(p=>moveAxis(p,'KeyD','KeyA')||moveAxis(p,'KeyS','KeyW')))mission.introRemaining=0;
       if(wasIntro&&mission.introRemaining===0)resetStageIntroProtection();
       if(boss?.controller?.phase==='FINISHING')mission.victoryTime+=dt;
-      const zone=mission.zone;if(zone<3&&!mission.cleared[zone-1]){
-        const squadCleared=mission.wave.every(e=>e.dead||(e.inVehicle&&e.vehicle?.destroyed)),escortCleared=!mission.escort||mission.escort.destroyed||mission.escort.driver!=='enemy';
-        if((zone===1&&(squadCleared||!mission.console.active))||(zone===2&&squadCleared&&escortCleared)){
-          mission.cleared[zone-1]=true;setMissionGate(zone-1,true);missionMessage('ZONE CLEARED — GATE UNLOCKED!');sound.gate();
-          if(zone===2){mission.beacon.ready=true;mission.beacon.material.color.setHex(0x53ffd4);}
-        }
-      }
+      updateMissionWatchdog(dt);if(mission.gatePulse)mission.gatePulse.remaining=Math.max(0,mission.gatePulse.remaining-dt);
+      const zone=mission.zone;completeMissionZone();
       const positions=activePlayers().filter(p=>p.hp>0).map(p=>p.vehicle?p.vehicle.root.position:p.root.position);
       if(zone===1&&mission.cleared[0]&&positions.some(p=>p.z<4.5)){mission.zone=2;spawnGauntlet();}
-      if(mission.zone===2&&mission.cleared[1]&&!mission.checkpoint&&positions.some(p=>Math.hypot(p.x,p.z+5)<2.6)){
+      if(mission.zone===2&&mission.cleared[1]&&!mission.checkpoint&&positions.some(p=>Math.hypot(p.x,p.z+5)<2.6||p.z<mission.gates[1].z)){
         mission.checkpoint=true;mission.checkpointSnapshot={stats:{...mission.run}};missionMessage('CHECKPOINT REACHED');sound.checkpoint();
       }
       if(mission.zone===2&&mission.cleared[1]&&positions.some(p=>p.z<-9.5))enterBossZone();
     }
-    function missionTarget(){
-      if(!mission)return null;
-      if(networkGuest()&&mission.remoteTarget)return new THREE.Vector3(...mission.remoteTarget);
-      if(mission.zone===3)return boss?.entity.root.position;
-      if(mission.cleared[mission.zone-1]){if(mission.zone===2&&!mission.checkpoint)return mission.beacon.root.position;return new THREE.Vector3(0,0,mission.gates[mission.zone-1].z-2);}
-      const living=mission.wave.filter(e=>!e.dead&&!e.inVehicle),p=player1.root.position;
-      const targets=living.map(e=>e.root.position);if(mission.zone===1&&mission.console.active)targets.push(mission.console.root.position);if(mission.escort&&!mission.escort.destroyed&&mission.escort.driver==='enemy')targets.push(mission.escort.root.position);
-      return targets.sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p))[0]||mission.beacon.root.position;
-    }
+    function missionTarget(){return missionGuidance()?.target||null;}
     function updateMissionVisuals(dt){
       $('encounterBanner').hidden=!mission||mission.messageTimer<=0||!$('editionMenu').hidden||paused;
-      if(!mission)return;
-      const p=touchActor().vehicle?touchActor().vehicle.root.position:touchActor().root.position,target=missionTarget();mission.arrow.visible=!!target&&!stageCleared&&!gameOver&&$('editionMenu').hidden;
-      if(target){const yaw=Math.atan2(target.x-p.x,target.z-p.z);mission.arrow.rotation.y+=Math.atan2(Math.sin(yaw-mission.arrow.rotation.y),Math.cos(yaw-mission.arrow.rotation.y))*(1-Math.exp(-10*dt));mission.arrow.position.set(p.x,footHeightAt(p.x,p.z)+.25+Math.sin(elapsed*4)*.07,p.z);}
+      if(!mission){$('objectiveBriefing').hidden=$('objectivePrompt').hidden=true;return;}
+      if(mission.guidanceZone!==mission.zone){mission.guidanceZone=mission.zone;showObjectiveBriefing();}
+      mission.briefingRemaining=Math.max(0,mission.briefingRemaining-dt);$('objectiveBriefing').hidden=mission.briefingRemaining<=0||paused||gameOver||stageCleared||!$('editionMenu').hidden;
+      const guide=missionGuidance(),actor=guide.actor,p=actor.vehicle?actor.vehicle.root.position:actor.root.position,target=guide.target,playing=!stageCleared&&!gameOver&&$('editionMenu').hidden;
+      mission.arrow.visible=!!target&&playing;
+      if(target){const yaw=Math.atan2(target.x-p.x,target.z-p.z);mission.arrow.rotation.y=yaw;const x=p.x+Math.sin(yaw)*1.3,z=p.z+Math.cos(yaw)*1.3;mission.arrow.position.set(x,footHeightAt(x,z)+.12,z);mission.arrow.material.color.setHex(guide.kind==='gate'?0x42efaa:guide.kind==='console'?0x63eaff:0xffdf72);}
+      const beacons=mission.beacons;placeTargetBeacon(beacons.console,mission.console.root.position,playing&&mission.zone===1&&mission.console.active&&!mission.cleared[0]);
+      mission.gates.forEach((gate,i)=>placeTargetBeacon(beacons.gates[i],gate.root.position,playing&&mission.zone===i+1&&gate.open&&!gate.sealed));
+      beacons.enemies.forEach((beacon,i)=>{const e=guide.living.length<=2?guide.living[i]:null;placeTargetBeacon(beacon,e?missionEnemyPosition(e):p,playing&&!!e);});
+      const prompt=$('objectivePrompt');prompt.hidden=!playing||paused||!!actor.vehicle||!nearMissionSwitch(actor);
+      if(!prompt.hidden){const screen=mission.console.root.position.clone().add(new THREE.Vector3(0,2.7,0)).project(camera);prompt.hidden=screen.z<-1||screen.z>1||Math.abs(screen.x)>1.1||Math.abs(screen.y)>1.1;if(!prompt.hidden){prompt.textContent=document.body.classList.contains('mobile-hud')?'TAP USE TO UNLOCK GATE':'PRESS E TO UNLOCK GATE';prompt.style.left=clamp((screen.x*.5+.5)*innerWidth,94,innerWidth-94)+'px';prompt.style.top=clamp((-screen.y*.5+.5)*innerHeight,104,innerHeight-75)+'px';}}
       mission.beacon.core.rotation.y+=dt*1.8;mission.beacon.core.position.y=1.35+Math.sin(elapsed*3)*.15;
       mission.beacon.material.opacity=mission.checkpoint?.95:mission.beacon.ready?.7+Math.sin(elapsed*4)*.15:.35;
       if(mission.message)$('encounterBanner').textContent=mission.message;
@@ -1107,6 +1232,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     function missionCamera(target,dt){
       if(!mission||networkGuest())return;
       if(mission.introRemaining>0){const t=1-mission.introRemaining/1.8,smooth=t*t*(3-2*t);target.lerp(new THREE.Vector3(0,0,6),1-smooth);}
+      if(mission.gatePulse?.remaining>0){const pulse=mission.gatePulse,targetGate=mission.gates[pulse.index].root.position,weight=Math.sin((1-pulse.remaining/.85)*Math.PI)*.22;target.lerp(new THREE.Vector3(targetGate.x,0,targetGate.z-1),weight);}
       if(stageNumber===6&&boss?.controller?.phase==='FINISHING'){
         target.copy(boss.entity.root.position);const angle=mission.victoryTime*.65;cameraOffset.set(Math.sin(angle)*17,18,Math.cos(angle)*17);
       }
@@ -1176,7 +1302,7 @@ return Object.assign({},core,{ACESFilmicToneMapping:ae,AddEquation:Ce,AddOperati
     }
     function updateCampaignHUD(){
       const campaign=mode==='campaign'||mode==='coop';$('objective').hidden=!campaign;$('bossHUD').hidden=!(campaign&&boss&&(mission?.zone===3||Boolean(boss.active)));$('p2HUD').hidden=!dualMode();
-      if(campaign){$('objectiveTitle').textContent=`LEVEL ${stageNumber} / ${STAGES[stageNumber-1].name}`;$('objectiveText').textContent=mission?`ZONE ${mission.zone}/3 · ${STAGES[stageNumber-1].zones[mission.zone-1].name} · ${mission.zone===3?'Defeat '+boss.name:mission.cleared[mission.zone-1]?mission.zone===2&&!mission.checkpoint?'Reach the checkpoint beacon':'Follow the arrow through the open gate':mission.zone===1?'Clear guards OR disable security (E / RIDE)':'Defeat the reinforcement wave and escort'}`:STAGES[stageNumber-1].objective;}
+      if(campaign&&mission){const guide=missionGuidance();$('objectiveTitle').textContent=`ZONE ${guide.zone}/3`;$('objectiveText').textContent=guide.action;$('objectiveDistance').textContent=guide.target?guide.distance+'m':'';$('objective').setAttribute('aria-label',`Stage ${stageNumber}: ${STAGES[stageNumber-1].name}. Zone ${guide.zone} of 3. ${guide.action}. ${guide.distance} metres. Tap for full objective briefing.`);}
       if(boss){$('bossName').textContent=`${boss.name.toUpperCase()}${' / PHASE '+boss.phase+' OF 3'}`;$('bossHP').style.width=`${Math.max(0,boss.entity.hp/boss.maxHp*100)}%`;$('bossValue').textContent=`${Math.ceil(boss.entity.hp)} / ${boss.maxHp}`;const c=boss.controller,banner=$('bossBanner');if(c){const intro=c.phase==='INTRO'&&(!mission||mission.zone===3),stagger=c.phase==='RECOVERY',tele=c.phase==='TELEGRAPH';banner.classList.toggle('active',intro||stagger||tele);banner.classList.toggle('staggered',stagger);$('bossBannerText').textContent=intro?boss.name.toUpperCase():stagger?'BOSS STAGGERED — 1.5x DAMAGE!':tele?`WARNING · ${c.pattern}`:'';$('bossBannerSub').textContent=intro?'BOSS INTRO · INVULNERABILITY ACTIVE':stagger?'OVERHEATED / VULNERABILITY WINDOW':tele?'DODGE TELEGRAPH':'';}}
       else $('bossBanner').classList.remove('active');
       if(dualMode()){$('p2Stats').textContent=`P2 ${Math.ceil(player2.hp)} / ${player2.maxHp} HP · ${WEAPONS[player2.weapon].short} ${player2.magazines[player2.weapon]}${player2.vehicle?' · '+player2.vehicle.type.toUpperCase():''}${player2.hp<=0?' · RETURN IN '+Math.ceil(player2.respawnIn)+'s':''}`;$('matchScore').textContent=mode==='pvp'?`BEAN BRAWL / ${pvpScore[0]} : ${pvpScore[1]} / FIRST TO 5`:'LOCAL CO-OP · COVER YOUR PARTNER';}
