@@ -20,7 +20,7 @@ for (const [index, match] of [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/scri
   console.log(`PASS inline script ${index}: node --check`);
 }
 // Expose lexical references only in the test server's response, never in index.html.
-const hook = `window.__smoke={THREE,PLAYER_RADIUS,ENEMY_RADIUS,CHARACTER_VISUAL_SCALE,INTERACTIVE_VISUAL_SCALE,beanDrops,updateBeanDrops,dropAmmo,pointVehicle,cameraTarget,clearArenaEffects,clearLine,cameraFocus,pose,updatePlayer,moveActor,vehicleRadius,updateTouchUI,updateTouchAim,updateAim,aimTouch,scene,BOSS_CLEAR_RADIUS,bossArenaHasClearance,bossArenaProps,bossHomePoint,reserveBossSpawn,revealBoss,syncBossPilot,bossPositionInvalid,liveBossEntity,bossAimTarget,bossAtPointer,moveVehicle,cameraOffset,clearInput,touch,touchReady,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,BossPatternController,setEnemyState,updateMission,livingMissionEnemies,missionEnemyPosition,footHeightAt,missionGuidance,missionTarget,showObjectiveBriefing,updateMissionVisuals,updateMissionWatchdog,missionPointWalkable,nearestMissionNavPoint,net,activateMissionSwitch,enterBossZone,recordStageDeath,retryCheckpoint,skipStageIntro,missionCamera,makeNetSnapshot,applyNetSnapshot,get mission(){return mission;},setControlSetting,resetControlDefaults,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,updateCampaignHUD,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,pointerAimForTest(x,y){pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);pointerKnown=true;updateAim();},setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
+const hook = `window.__smoke={THREE,PLAYER_RADIUS,ENEMY_RADIUS,CHARACTER_VISUAL_SCALE,INTERACTIVE_VISUAL_SCALE,beanDrops,updateBeanDrops,dropAmmo,pointVehicle,cameraTarget,clearArenaEffects,clearLine,cameraFocus,pose,updatePlayer,moveActor,vehicleRadius,updateTouchUI,updateTouchAim,updateAim,aimTouch,scene,BOSS_CLEAR_RADIUS,bossArenaHasClearance,bossArenaProps,bossHomePoint,reserveBossSpawn,revealBoss,syncBossPilot,bossPositionInvalid,liveBossEntity,bossAimTarget,bossAtPointer,moveVehicle,cameraOffset,clearInput,touch,touchReady,player1,player2,activePlayers,asPlayer,hazards,weaponSpawns,pvpScore,STAGES,makeStageWorld,createSaveBackup,restoreSaveBackup,saveProgress,pulseHaptic,BossPatternController,setEnemyState,updateMission,livingMissionEnemies,missionEnemyPosition,footHeightAt,missionGuidance,missionTarget,showObjectiveBriefing,updateMissionVisuals,updateMissionWatchdog,missionPointWalkable,nearestMissionNavPoint,net,activateMissionSwitch,enterBossZone,recordStageDeath,retryCheckpoint,skipStageIntro,missionCamera,makeNetSnapshot,applyNetSnapshot,get mission(){return mission;},setControlSetting,resetControlDefaults,spawnHazard,damageHazard,hazardBlast,updateHazards,damageActor,updateBoss,updateCampaignHUD,completeStage,awardBeans,applyUpgrades,beanCapacity,updateLocalPlayers,pollGamepads,localCamera,clearStage,get boss(){return boss;},get progress(){return progress;},player,enemies,vehicles,bullets,particles,seaMines,oceanRoot,obstacles,sound,renderer,camera,aimPoint,keys,medkits,ammoPickups,resetGame,switchMap,damageVehicle,hurtPlayer,hitEnemy,updateHUD,emitBullet,fireVehicleProjectile,updateBullets,updateEnemy,updateVehicles,updateEnemyVehicleSpawns,assignEnemyPilot,bailPilot,updatePickups,dropMedkit,footSpawnClear,oceanIslandAt,nearestVehicle,circleFree,findPath,enterVehicle,exitVehicle,pointerAimForTest(x,y){pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);pointerKnown=true;updateAim();},setAim(x,z){pointerKnown=false;aimPoint.set(x,0,z);},release(){resetTouch();keys.clear();player2.controls.clear();player2.shooting=false;mouseDown=shotQueued=rollQueued=rocketQueued=false;}};`;
 assert.equal(html.split('clock.start();frame();').length, 2, 'Unique smoke-test insertion point');
 const served = html.replace('clock.start();frame();', hook + 'clock.start();frame();');
 const externalRequests = [];
@@ -442,6 +442,7 @@ async function runTests() {
   await runCompactHudTests();
   await runIteration7Tests();
   await runBossArenaTests();
+  await runIteration9Tests();
   await check('Unmodified index.html boots offline and runs both maps without test hooks', async () => {
     await cdp('Page.navigate',{url:url.replace('?smoke=1','')});
     await until(()=>evaluate('window.shadowBeanReady===true'),'production page initialized');
@@ -552,8 +553,8 @@ async function runIteration6Tests(){
     assert.equal(controls.length,8);
     for(const b of controls){assert.ok(b.label,`${b.action}: accessible name`);assert.ok(b.text,`${b.action}: compact label`);assert.ok(b.svg.length>0,`${b.action}: inline SVG`);for(const svg of b.svg){assert.equal(svg.box,'0 0 24 24');assert.equal(svg.hidden,'true');assert.equal(svg.focus,'false');assert.equal(svg.external,false);}}
     assert.equal(controls.find(b=>b.action==='up').label,'Ascend');assert.equal(controls.find(b=>b.action==='down').label,'Descend');
-    const primary=await evaluate(`(()=>{const fire=document.querySelector('[data-touch=fire]'),roll=document.querySelector('[data-touch=roll]'),a=fire.getBoundingClientRect(),b=roll.getBoundingClientRect(),f=getComputedStyle(fire),r=getComputedStyle(roll);return {primary:a.width*a.height,secondary:b.width*b.height,border:f.borderColor!==r.borderColor,glow:f.boxShadow!=='none'};})()`);
-    assert.ok(primary.primary>primary.secondary*1.4);assert.equal(primary.border,true);assert.equal(primary.glow,true);
+    const primary=await evaluate(`(()=>{const fire=document.querySelector('[data-touch=fire]'),roll=document.querySelector('[data-touch=roll]'),a=fire.getBoundingClientRect(),b=roll.getBoundingClientRect(),f=getComputedStyle(fire),r=getComputedStyle(roll);fire.classList.add('pressed');const p=getComputedStyle(fire),flash=getComputedStyle(fire,'::after'),pressed={background:p.backgroundColor,color:p.color,border:p.borderColor,animation:flash.animationName};fire.classList.remove('pressed');return {primary:a.width*a.height,secondary:b.width*b.height,border:f.borderColor!==r.borderColor,glow:f.boxShadow!=='none',icon:fire.querySelector('svg').getBoundingClientRect().width,fireHeight:a.height,expectedHeight:innerHeight<=510?64:76,pressed};})()`);
+    assert.ok(primary.primary>primary.secondary*1.4);assert.equal(primary.border,true);assert.equal(primary.glow,true);assert.equal(primary.icon,36);assert.equal(primary.fireHeight,primary.expectedHeight);assert.equal(primary.pressed.background,'rgb(246, 198, 91)');assert.equal(primary.pressed.animation,'fire-inner-flash');
   });
   await check('Iteration 6: Icons Only and Icons + Labels apply through settings and survive reload',async()=>{
     await prepareIteration6();await click('#pauseButton');await click('#controlsFeelButton');
@@ -641,9 +642,30 @@ async function runIteration6Tests(){
       await press('KeyE');await advance(.4);
     }
   });
+await check('Iteration 8: independent thumb offsets persist, clamp to viewport and never alter control hit targets',async()=>{
+    await prepareIteration6();await chooseControl('movementControl','dpad');
+    const hitboxes=await evaluate(`(()=>{const a=document.querySelector('[data-touch=fire]').getBoundingClientRect(),s=document.querySelector('#touchStick').getBoundingClientRect(),d=document.querySelector('#touchDpad').getBoundingClientRect(),r=document.querySelector('#touchActions').getBoundingClientRect();return {fire:[a.width,a.height],stick:[s.width,s.height],pad:[d.width,d.height],actions:[r.width,r.height]};})()`);
+    for(const [width,height]of [[390,844],[844,390]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});const hitboxes=await evaluate(`(()=>{const a=document.querySelector('[data-touch=fire]').getBoundingClientRect(),s=document.querySelector('#touchStick').getBoundingClientRect(),d=document.querySelector('#touchDpad').getBoundingClientRect(),r=document.querySelector('#touchActions').getBoundingClientRect();return {fire:[a.width,a.height],stick:[s.width,s.height],pad:[d.width,d.height],actions:[r.width,r.height]};})()`);
+      for(const [left,right]of [[-24,-24],[24,24]]){
+        await evaluate(`__smoke.setControlSetting('leftThumbOffset',${left});__smoke.setControlSetting('rightThumbOffset',${right})`);
+        const result=await evaluate(`(()=>{const s=document.querySelector('#touchStick').getBoundingClientRect(),d=document.querySelector('#touchDpad').getBoundingClientRect(),a=document.querySelector('#touchActions').getBoundingClientRect(),f=document.querySelector('[data-touch=fire]').getBoundingClientRect(),c=shadowBean.edition.controls;return {left:c.leftThumbOffset,right:c.rightThumbOffset,cssLeft:getComputedStyle(document.documentElement).getPropertyValue('--left-thumb-offset').trim(),cssRight:getComputedStyle(document.documentElement).getPropertyValue('--right-thumb-offset').trim(),bounds:[s,d,a,f].map(r=>[r.left,r.top,r.right,r.bottom]),controls:[f.width,f.height,s.width,s.height,d.width,d.height,a.width,a.height],saved:JSON.parse(localStorage.getItem('shadow-bean-step4')).controls};})()`);
+        assert.equal(result.left,left);assert.equal(result.right,right);assert.equal(result.cssLeft,`${left}px`);assert.equal(result.cssRight,`${right}px`);for(const [l,t,r,b]of result.bounds)assert.ok(l>=0&&t>=0&&r<=width&&b<=height,`${width}x${height}: control bounds ${JSON.stringify(result.bounds)}`);assert.deepEqual(result.controls,hitboxes.fire.concat(hitboxes.stick,hitboxes.pad,hitboxes.actions));assert.equal(result.saved.leftThumbOffset,left);assert.equal(result.saved.rightThumbOffset,right);
+      }
+      await evaluate('__smoke.setControlSetting("leftThumbOffset",99);__smoke.setControlSetting("rightThumbOffset",-99)');assert.deepEqual(await evaluate('[shadowBean.edition.controls.leftThumbOffset,shadowBean.edition.controls.rightThumbOffset]'),[24,-24]);
+    }
+    await evaluate('__smoke.resetControlDefaults()');await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'thumb offsets reset and reload');assert.deepEqual(await evaluate('[shadowBean.edition.controls.leftThumbOffset,shadowBean.edition.controls.rightThumbOffset]'),[0,0]);
+  });
+  await check('Iteration 8: WebView root and WebGL canvas cover the full edge-to-edge viewport',async()=>{
+    for(const [width,height]of [[2460,1080],[844,390],[390,844]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      const result=await evaluate(`(()=>{const root=getComputedStyle(document.documentElement),body=getComputedStyle(document.body),canvas=getComputedStyle(document.querySelector('#game')),r=document.querySelector('#game').getBoundingClientRect();return {viewport:[innerWidth,innerHeight],root:[root.width,root.height,root.margin,root.padding,root.overflow,root.backgroundColor],body:[body.width,body.height,body.margin,body.padding,body.overflow,body.backgroundColor],canvas:[canvas.width,canvas.height,canvas.position,canvas.left,canvas.top],rect:[r.left,r.top,r.right,r.bottom]};})()`);
+      assert.deepEqual(result.viewport,[width,height]);assert.deepEqual(result.rect,[0,0,width,height]);assert.equal(result.canvas[2],'fixed');assert.equal(result.root[2],'0px');assert.equal(result.root[3],'0px');assert.equal(result.body[2],'0px');assert.equal(result.body[3],'0px');assert.equal(result.root[4],'hidden');assert.equal(result.body[4],'hidden');
+    }
+  });
   await check('Iteration 6: all camera framing distances persist across reload, resize, restart and maps',async()=>{
     await prepareIteration6();await chooseControl('cameraShake','off');
-    for(const [framing,y,z]of [['close',13,12],['standard',18,16],['wide',24,20.5]]){
+    for(const [framing,y,z]of [['close',12,11],['standard',18,16],['wide',24,20.5]]){
       await chooseControl('cameraFraming',framing);
       assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.cameraFraming'),framing);
       await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),`${framing} camera preference reloaded`);
@@ -654,12 +676,12 @@ async function runIteration6Tests(){
         assert.deepEqual(r.offset,[0,y,z]);assert.ok(Math.abs(r.distance-Math.hypot(y,z))<1e-8);assert.equal(r.saved,framing);assert.equal(r.form,framing);assert.equal(r.radius,.57);assert.equal(r.enemyRadius,.57);assert.deepEqual(r.root,[1,1,1]);
       }
     }
-    await evaluate('__smoke.resetControlDefaults()');assert.deepEqual(await evaluate('__smoke.cameraOffset.toArray()'),[0,13,12]);assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.cameraFraming'),'close');
+    await evaluate('__smoke.resetControlDefaults()');assert.deepEqual(await evaluate('__smoke.cameraOffset.toArray()'),[0,12,11]);assert.equal(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4")).controls.cameraFraming'),'close');
     await assertCameraLead();
   });
   await check('Iteration 6: co-op camera honors framing and retains separation overview',async()=>{
     await prepareIteration6();await evaluate('shadowBean.edition.startStage(1,true)');await freezeCombat();await click('#pauseButton');
-    for(const [framing,y,z]of [['close',13,12],['standard',18,16],['wide',24,20.5]]){
+    for(const [framing,y,z]of [['close',12,11],['standard',18,16],['wide',24,20.5]]){
       await chooseControl('cameraFraming',framing);
       const r=await evaluate(`(()=>{const s=__smoke,a=s.player1.root.position,b=s.player2.root.position;a.set(0,0,0);b.set(0,0,0);const t=a.clone();s.localCamera(t,10);const near=s.cameraOffset.toArray();a.x=-10;b.x=10;s.localCamera(t,10);return {near,far:s.cameraOffset.toArray(),target:t.toArray()};})()`);
       assert.ok(Math.abs(r.near[1]-y)<1e-8&&Math.abs(r.near[2]-z)<1e-8);assert.ok(r.far[1]>35&&r.far[2]>r.near[2]);assert.deepEqual(r.target,[0,0,0]);
@@ -798,6 +820,54 @@ async function runBossArenaTests(){
     for(const [key,value]of Object.entries(result))assert.equal(value,true,key);
     await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
   });
+}
+
+async function runIteration9Tests(){
+  await check('Iteration 9: FIRE control respects portrait and short-landscape heights',async()=>{
+    await prepareIteration6();
+    for(const [width,height,expected]of [[844,390,64],[390,844,76]]){
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
+      const measured=await evaluate(`(()=>{window.dispatchEvent(new Event('resize'));__smoke.updateTouchUI();return Math.round(document.querySelector('[data-touch=fire]').getBoundingClientRect().height);})()`);
+      assert.equal(measured,expected,`${width}x${height} FIRE height`);
+    }
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
+  });
+  await check('Iteration 9: all six campaign stages use their distinct visual palettes',async()=>{
+    const palettes=await evaluate('(()=>__smoke.STAGES.map(s=>s.palette))()');
+    assert.equal(palettes.length,6);assert.equal(new Set(palettes.map(p=>p.sky)).size,6);assert.ok(palettes.every(p=>p.name&&p.ground&&p.cover&&p.accent));
+    for(let i=1;i<=6;i++){
+      await evaluate(`shadowBean.edition.startStage(${i})`);
+      const visual=await evaluate('({stage:shadowBean.state.stage,map:shadowBean.state.map,sky:__smoke.scene.background.getHex(),fog:__smoke.scene.fog.color.getHex(),palette:__smoke.STAGES[shadowBean.state.stage-1].palette})');
+      assert.equal(visual.stage,i);assert.equal(visual.map,i===5?'ocean':'warehouse');assert.equal(visual.sky,visual.palette.sky);assert.equal(visual.fog,visual.palette.fog);
+    }
+  });
+  await check('Iteration 9: three onboarding tips can be dismissed and stay dismissed',async()=>{
+    await evaluate('localStorage.removeItem("shadow-bean-onboarding-dismissed")');await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'onboarding reload');
+    assert.equal(await evaluate('document.getElementById("onboardingTips").hidden'),false);assert.equal(await evaluate('document.querySelectorAll("#onboardingTips li").length'),3);
+    await click('#dismissOnboarding');assert.equal(await evaluate('document.getElementById("onboardingTips").hidden'),true);
+    await cdp('Page.reload');await until(()=>evaluate('window.shadowBeanReady===true'),'dismissed onboarding reload');assert.equal(await evaluate('document.getElementById("onboardingTips").hidden'),true);await evaluate('localStorage.removeItem("shadow-bean-onboarding-dismissed")');
+  });
+  await check('Iteration 9: save backups validate and restore beans, upgrades, settings and records',async()=>{
+    await evaluate('shadowBean.edition.showPage("settings");(()=>{const s=__smoke,p=s.progress;p.beans=4321;p.unlocked=5;p.tiers={armor:2,core:1,weapon:3,chassis:4};p.controls={...p.controls,buttonSize:"large",buttonOpacity:.7,cameraFraming:"wide"};p.records={2:{bestTimeMs:90000,bestScore:2400,deaths:1,stars:2,goals:[true,false,true]}};s.saveProgress();})()');
+    await click('#createSaveBackup');const backup=await evaluate('document.getElementById("saveBackupData").value');assert.match(backup,/^SBO1:/);
+    await evaluate('(()=>{const s=__smoke;s.progress.beans=3;s.progress.unlocked=1;s.progress.tiers={armor:0,core:0,weapon:0,chassis:0};s.progress.records={};s.saveProgress();document.getElementById("saveBackupData").value='+JSON.stringify(backup)+';})()');
+    await click('#restoreSaveBackup');
+    const restored=await evaluate('({progress:__smoke.progress,status:document.getElementById("saveBackupStatus").textContent})');
+    assert.equal(restored.progress.beans,4321);assert.equal(restored.progress.unlocked,5);assert.deepEqual(restored.progress.tiers,{armor:2,core:1,weapon:3,chassis:4});assert.equal(restored.progress.controls.buttonSize,'large');assert.equal(restored.progress.controls.cameraFraming,'wide');assert.equal(restored.progress.records[2].bestTimeMs,90000);assert.match(restored.status,/restored/);
+    await evaluate('document.getElementById("saveBackupData").value="SBO1:invalid"');await click('#restoreSaveBackup');
+    const rejected=await evaluate('({beans:__smoke.progress.beans,status:document.getElementById("saveBackupStatus").textContent})');assert.equal(rejected.beans,4321);assert.match(rejected.status,/rejected/);await evaluate('localStorage.removeItem("shadow-bean-step4")');
+  });
+  await check('Iteration 9: mobile damage haptics and low-health warning are deterministic',async()=>{
+    await evaluate('shadowBean.edition.startTraining("warehouse")');
+    const haptics=await evaluate(`(()=>{const s=__smoke,p=s.player,d=Object.getOwnPropertyDescriptor(navigator,'vibrate'),mode=s.touch.mode,calls=[];try{Object.defineProperty(navigator,'vibrate',{configurable:true,value:n=>{calls.push(n);return true;}});s.touch.mode='on';p.hp=120;p.spawnProtection=0;p.invulnerable=0;s.hurtPlayer(1,1,0);s.touch.mode='off';p.invulnerable=0;s.hurtPlayer(1,1,0);return calls;}finally{if(d)Object.defineProperty(navigator,'vibrate',d);else delete navigator.vibrate;s.touch.mode=mode;}})()`);
+    assert.deepEqual(haptics,[18]);
+    const health=await evaluate(`(()=>{const s=__smoke,p=s.player,v=document.getElementById('vitals'),bar=document.querySelector('#healthBar');p.hp=Math.round(p.maxHp*.24);s.updateHUD();const low={class:v.classList.contains('critical'),animation:getComputedStyle(bar).animationName};p.hp=Math.round(p.maxHp*.26);s.updateHUD();const above=v.classList.contains('critical');p.hp=0;s.updateHUD();const dead=v.classList.contains('critical');p.hp=p.maxHp;s.updateHUD();return {low,above,dead};})()`);
+    assert.equal(health.low.class,true);assert.equal(health.low.animation,'low-health-pulse');assert.equal(health.above,false);assert.equal(health.dead,false);
+    await evaluate('shadowBean.edition.startTraining("warehouse")');
+    const flash=await evaluate(`(()=>{const s=__smoke,e=s.enemies.find(q=>!q.dead&&!q.boss);e.hp=e.maxHp=100;s.hitEnemy(e,1,1,0);const hit=e.hit>0;s.pose(e,.01,0);const bright=e.skin.emissiveIntensity;s.pose(e,.2,0);return {hit,bright,dark:e.skin.emissiveIntensity};})()`);
+    assert.equal(flash.hit,true);assert.equal(flash.bright,1.8);assert.equal(flash.dark,0);
+  });
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1100,height:760,deviceScaleFactor:1,mobile:false});await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
 }
 
 async function runIteration7Tests(){
@@ -1051,8 +1121,8 @@ async function runStep4Tests(){
   await check('Iteration 5A: control and camera settings update layout and persist locally',async()=>{
     await evaluate('shadowBean.edition.startTraining("warehouse");shadowBean.edition.showPage("settings")');
     const result=await evaluate(`(()=>{const s=__smoke;s.setControlSetting('buttonSize','large');s.setControlSetting('buttonOpacity',35);s.setControlSetting('stickDeadZone',30);s.setControlSetting('aimAssist','off');s.setControlSetting('cameraShake','high');document.body.classList.add('touch-ui');document.body.classList.remove('controls-hidden');const saved=JSON.parse(localStorage.getItem('shadow-bean-step4'));const stick=document.getElementById('touchStick').getBoundingClientRect(),fire=document.querySelector('[data-touch=fire]').getBoundingClientRect();return {controls:saved.controls,scale:getComputedStyle(document.documentElement).getPropertyValue('--touch-scale').trim(),opacity:getComputedStyle(document.documentElement).getPropertyValue('--touch-opacity').trim(),stick:stick.width,fire:fire.width,aim:document.documentElement.dataset.aimAssist,shake:document.documentElement.dataset.cameraShake};})()`);
-    assert.deepEqual(result.controls,{buttonSize:'large',buttonOpacity:.35,stickDeadZone:.3,aimAssist:false,cameraShake:'high',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'});assert.equal(result.scale,'1.22');assert.equal(result.opacity,'0.35');assert.equal(result.aim,'off');assert.equal(result.shake,'high');assert.ok(result.stick>136&&result.fire>64,'Large preset changes touch layout');
-    const defaults=await evaluate('shadowBean.edition.resetControlDefaults()');assert.deepEqual(defaults,{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'});assert.deepEqual((await state()).progress.controls,defaults);
+    assert.deepEqual(result.controls,{buttonSize:'large',buttonOpacity:.35,stickDeadZone:.3,aimAssist:false,cameraShake:'high',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close',leftThumbOffset:0,rightThumbOffset:0});assert.equal(result.scale,'1.22');assert.equal(result.opacity,'0.35');assert.equal(result.aim,'off');assert.equal(result.shake,'high');assert.ok(result.stick>136&&result.fire>64,'Large preset changes touch layout');
+    const defaults=await evaluate('shadowBean.edition.resetControlDefaults()');assert.deepEqual(defaults,{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close',leftThumbOffset:0,rightThumbOffset:0});assert.deepEqual((await state()).progress.controls,defaults);
   });
   await check('Iteration 5A: enemies expose perception transitions, cones and three archetypes',async()=>{
     await evaluate('shadowBean.edition.startTraining("warehouse")');
@@ -1071,6 +1141,6 @@ async function runStep4Tests(){
   });
   await runIteration5BTests();
   await check('Step 4: Settings resets persisted Golden Beans, upgrades and level unlocks',async()=>{
-    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0},controls:{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close'},records:{}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
+    await evaluate('shadowBean.edition.showPage("settings")');await click('#resetProgress');const p=(await state()).progress;assert.deepEqual(p,{beans:0,unlocked:1,tiers:{armor:0,core:0,weapon:0,chassis:0},controls:{buttonSize:'medium',buttonOpacity:.85,stickDeadZone:.12,aimAssist:true,cameraShake:'normal',buttonLabels:'labels',movementControl:'analog',cameraFraming:'close',leftThumbOffset:0,rightThumbOffset:0},records:{}});assert.equal((await state()).player.maxHp,150);assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("shadow-bean-step4"))'),p);
   });
 }
